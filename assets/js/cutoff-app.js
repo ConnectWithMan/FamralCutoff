@@ -59,6 +59,19 @@
       return D;
     }
 
+    if (raw && Array.isArray(raw.rounds) && Array.isArray(raw.cat) && Array.isArray(raw.rows) && Array.isArray(raw.inst) && Array.isArray(raw.inst[0])) {
+      return {
+        schema: 'acpc',
+        inst: raw.inst,
+        prog: raw.prog,
+        cat: raw.cat,
+        roundsMeta: raw.rounds,
+        rounds: raw.rounds.map(function (r, idx) { return idx + 1; }),
+        rows: raw.rows,
+        hasPrepFlag: false
+      };
+    }
+
     if (raw && Array.isArray(raw.stream) && Array.isArray(raw.seat)) {
       return {
         schema: 'wbjee',
@@ -103,7 +116,574 @@
       });
   }
 
+  var SEARCH_ALIASES = {
+    cse: ['computer science', 'computer engineering'],
+    cs: ['computer science', 'computer engineering'],
+    ece: ['electronics & communication', 'electronics and communication'],
+    eee: ['electrical and electronics'],
+    ee: ['electrical engineering'],
+    me: ['mechanical engineering'],
+    mech: ['mechanical engineering'],
+    ce: ['civil engineering', 'computer engineering'],
+    che: ['chemical engineering'],
+    it: ['information technology'],
+    ai: ['artificial intelligence'],
+    ds: ['data science'],
+    ml: ['machine learning'],
+    ict: ['information & communication technology'],
+    iitb: ['bombay'],
+    iitd: ['delhi'],
+    iitm: ['madras'],
+    iitk: ['kanpur'],
+    iitkgp: ['kharagpur'],
+    iitr: ['roorkee'],
+    iitg: ['guwahati'],
+    iith: ['hyderabad'],
+    nitt: ['tiruchirappalli'],
+    nitk: ['surathkal', 'karnataka'],
+    nitw: ['warangal'],
+    nitr: ['rourkela'],
+    mnnit: ['allahabad'],
+    mnit: ['jaipur'],
+    vnit: ['nagpur'],
+    svnit: ['surat'],
+    ju: ['jadavpur'],
+    jgec: ['jalpaiguri'],
+    kgec: ['kalyani'],
+    ldce: ['l.d.college', 'l.d. college'],
+    vgec: ['vishwakarma'],
+    bvm: ['birla vishvakarma'],
+    msu: ['msu', 'vadodara'],
+    ddu: ['dharmsinh desai'],
+    daiict: ['dhirubhai ambani'],
+    pdeu: ['pandit deendayal'],
+    nirma: ['nirma university'],
+    tfw: ['tuition fee waiver', 'tfws']
+  };
+
+  function expandSearchTokens(rawQuery) {
+    return rawQuery.toLowerCase().split(/\s+/).filter(Boolean).map(function (tok) {
+      return SEARCH_ALIASES[tok] ? [tok].concat(SEARCH_ALIASES[tok]) : [tok];
+    });
+  }
+
+  function downloadBlob(content, mime, filename) {
+    var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function buildXlsxBlob(headers, dataRows) {
+    var crcTable = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[n] = c >>> 0;
+    }
+    function crc32(bytes) {
+      var crc = 0xffffffff;
+      for (var i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+    function colName(idx) {
+      var s = '';
+      idx += 1;
+      while (idx > 0) {
+        var m = (idx - 1) % 26;
+        s = String.fromCharCode(65 + m) + s;
+        idx = Math.floor((idx - 1) / 26);
+      }
+      return s;
+    }
+    function xmlEsc(s) {
+      return String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
+      });
+    }
+
+    var sheetParts = [
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+    ];
+    sheetParts.push('<row r="1">' + headers.map(function (h, ci) {
+      return '<c r="' + colName(ci) + '1" t="inlineStr"><is><t>' + xmlEsc(h) + '</t></is></c>';
+    }).join('') + '</row>');
+
+    for (var ri = 0; ri < dataRows.length; ri++) {
+      var rowNum = ri + 2;
+      var vals = dataRows[ri];
+      var cells = '';
+      for (var ci = 0; ci < vals.length; ci++) {
+        var v = vals[ci];
+        if (v === '' || v === null || v === undefined) continue;
+        var ref = colName(ci) + rowNum;
+        if (typeof v === 'number') {
+          cells += '<c r="' + ref + '" t="n"><v>' + v + '</v></c>';
+        } else {
+          cells += '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(v) + '</t></is></c>';
+        }
+      }
+      sheetParts.push('<row r="' + rowNum + '">' + cells + '</row>');
+    }
+    sheetParts.push('</sheetData></worksheet>');
+
+    var files = [
+      {
+        name: '[Content_Types].xml',
+        data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'
+      },
+      {
+        name: '_rels/.rels',
+        data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'
+      },
+      {
+        name: 'xl/workbook.xml',
+        data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Cutoffs" sheetId="1" r:id="rId1"/></sheets></workbook>'
+      },
+      {
+        name: 'xl/_rels/workbook.xml.rels',
+        data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'
+      },
+      {
+        name: 'xl/worksheets/sheet1.xml',
+        data: sheetParts.join('')
+      }
+    ];
+
+    var enc = new TextEncoder();
+    var localChunks = [];
+    var centralChunks = [];
+    var offset = 0;
+
+    files.forEach(function (f) {
+      var nameBytes = enc.encode(f.name);
+      var dataBytes = enc.encode(f.data);
+      var crc = crc32(dataBytes);
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+
+      localChunks.push(lh, dataBytes);
+
+      var ch = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+
+      centralChunks.push(ch);
+      offset += lh.length + dataBytes.length;
+    });
+
+    var cdSize = centralChunks.reduce(function (s, b) { return s + b.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob(localChunks.concat(centralChunks, [eocd]), {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+  }
+
+  function bindDropdownAndShare(syncUrl) {
+    var dlToggle = document.getElementById('dl-toggle');
+    var dlMenu = document.getElementById('dl-menu');
+    if (dlToggle && dlMenu) {
+      dlToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = dlMenu.hidden;
+        dlMenu.hidden = !open;
+        dlToggle.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', function (e) {
+        if (!dlMenu.hidden && !dlMenu.contains(e.target) && e.target !== dlToggle) {
+          dlMenu.hidden = true;
+          dlToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !dlMenu.hidden) {
+          dlMenu.hidden = true;
+          dlToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    var shareBtn = document.getElementById('share-btn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function () {
+        syncUrl();
+        var url = window.location.href;
+        var done = function () {
+          var orig = shareBtn.textContent;
+          shareBtn.textContent = 'Link copied!';
+          setTimeout(function () { shareBtn.textContent = orig; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(function () {
+            window.prompt('Copy link:', url);
+          });
+        } else {
+          window.prompt('Copy link:', url);
+        }
+      });
+    }
+    return { dlToggle: dlToggle, dlMenu: dlMenu };
+  }
+
+  function initAcpc(D) {
+    var INST = D.inst, PROG = D.prog, CAT = D.cat, ROUNDS = D.roundsMeta, ROWS = D.rows;
+    var nCat = CAT.length;
+    var nRounds = ROUNDS.length;
+    var instL = INST.map(function (x) { return (x[1] + ' ' + x[0]).toLowerCase(); });
+    var progL = PROG.map(function (x) { return x.toLowerCase(); });
+
+    var S = {
+      q: '',
+      inst: '',
+      prog: '',
+      cat: '',
+      round: 0,
+      key: null,
+      dir: 1,
+      page: 0,
+      pageSize: 50
+    };
+
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('q')) S.q = params.get('q');
+    if (params.get('inst')) S.inst = params.get('inst');
+    if (params.get('prog')) S.prog = params.get('prog');
+    if (params.get('cat')) S.cat = params.get('cat');
+    if (params.get('round') !== null) {
+      var rIdx = Number(params.get('round'));
+      if (!isNaN(rIdx) && rIdx >= 0 && rIdx < nRounds) S.round = rIdx;
+    }
+
+    var view = [];
+
+    function fillSelect(id, allLabel, opts) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = (allLabel ? '<option value="">' + esc(allLabel) + '</option>' : '') +
+        opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+    }
+
+    var instOpts = INST.map(function (x, idx) { return [String(idx), x[1]]; })
+      .sort(function (a, b) { return a[1].localeCompare(b[1]); });
+    var progOpts = PROG.map(function (p, idx) { return [String(idx), p]; })
+      .sort(function (a, b) { return a[1].localeCompare(b[1]); });
+    var roundOpts = ROUNDS.map(function (r, idx) {
+      return [String(idx), r.label + (r.note ? ' (' + r.note.replace(/^Cutoff Rank as per\s*/i, '') + ')' : '')];
+    });
+
+    fillSelect('f-round', null, roundOpts);
+    fillSelect('f-inst', 'All institutes', instOpts);
+    fillSelect('f-prog', 'All branches', progOpts);
+    fillSelect('f-cat', 'All categories', CAT.map(function (c, idx) { return [String(idx), c]; }));
+
+    document.getElementById('q').value = S.q;
+    document.getElementById('f-round').value = String(S.round);
+    document.getElementById('f-inst').value = S.inst;
+    document.getElementById('f-prog').value = S.prog;
+    document.getElementById('f-cat').value = S.cat;
+
+    function getCatRank(r, roundIdx, catIdx) {
+      var idx = 2 + roundIdx * nCat + catIdx;
+      return idx < r.length && r[idx] != null && r[idx] >= 0 ? r[idx] : -1;
+    }
+
+    var COLS = [
+      { k: 'inst', label: 'Institute' },
+      { k: 'prog', label: 'Program' }
+    ].concat(CAT.map(function (c, idx) {
+      return { k: 'c' + idx, label: c, num: 1, sep: idx === 0 ? 1 : 0 };
+    }));
+
+    var KEY = {
+      inst: function (r) { return INST[r[0]][1]; },
+      prog: function (r) { return PROG[r[1]]; }
+    };
+    CAT.forEach(function (c, idx) {
+      KEY['c' + idx] = function (r) {
+        var v = getCatRank(r, S.round, idx);
+        return v < 0 ? null : v;
+      };
+    });
+
+    var colsEl = document.getElementById('cols');
+    var grpRound = document.getElementById('grp-round');
+
+    function renderHead() {
+      var rm = ROUNDS[S.round];
+      if (grpRound) grpRound.textContent = rm.label + (rm.note ? ' — ' + rm.note : '');
+      colsEl.innerHTML = COLS.map(function (c) {
+        var active = S.key === c.k;
+        var arrow = active ? (S.dir > 0 ? '▲' : '▼') : '';
+        var aria = active ? (S.dir > 0 ? 'ascending' : 'descending') : 'none';
+        return '<th scope="col" class="' + (c.num ? 'num ' : '') + (c.sep ? 'sep' : '') + '" aria-sort="' + aria + '">' +
+          '<button type="button" class="sort" data-k="' + c.k + '">' + esc(c.label) + '<span class="arrow" aria-hidden="true">' + arrow + '</span></button></th>';
+      }).join('');
+    }
+
+    colsEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.sort');
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (S.key !== k) { S.key = k; S.dir = 1; }
+      else if (S.dir === 1) { S.dir = -1; }
+      else { S.key = null; S.dir = 1; }
+      S.page = 0;
+      renderHead();
+      update();
+    });
+
+    function syncUrl() {
+      var p = new URLSearchParams();
+      if (S.q) p.set('q', S.q);
+      if (S.inst !== '') p.set('inst', S.inst);
+      if (S.prog !== '') p.set('prog', S.prog);
+      if (S.cat !== '') p.set('cat', S.cat);
+      if (S.round !== 0) p.set('round', String(S.round));
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+    }
+
+    function applyFilters() {
+      var tokenGroups = expandSearchTokens(S.q);
+      var out = [];
+      for (var n = 0; n < ROWS.length; n++) {
+        var r = ROWS[n];
+        if (S.inst !== '' && r[0] !== Number(S.inst)) continue;
+        if (S.prog !== '' && r[1] !== Number(S.prog)) continue;
+        if (S.cat !== '' && getCatRank(r, S.round, Number(S.cat)) < 0) continue;
+        if (tokenGroups.length) {
+          var hay = instL[r[0]] + ' ' + progL[r[1]];
+          var ok = true;
+          for (var t = 0; t < tokenGroups.length; t++) {
+            var alts = tokenGroups[t];
+            var matched = false;
+            for (var a = 0; a < alts.length; a++) {
+              if (hay.indexOf(alts[a]) >= 0) { matched = true; break; }
+            }
+            if (!matched) { ok = false; break; }
+          }
+          if (!ok) continue;
+        }
+        out.push(n);
+      }
+      if (S.key && KEY[S.key]) {
+        var f = KEY[S.key], d = S.dir;
+        out.sort(function (a, b) {
+          var x = f(ROWS[a]), y = f(ROWS[b]);
+          if (x === null && y === null) return a - b;
+          if (x === null) return 1;
+          if (y === null) return -1;
+          var c = typeof x === 'string' ? x.localeCompare(y) : x - y;
+          return c ? c * d : a - b;
+        });
+      }
+      return out;
+    }
+
+    function render() {
+      var total = view.length;
+      var pages = Math.max(1, Math.ceil(total / S.pageSize));
+      if (S.page >= pages) S.page = pages - 1;
+      var start = S.page * S.pageSize, end = Math.min(total, start + S.pageSize);
+      var html = '';
+      for (var i = start; i < end; i++) {
+        var r = ROWS[view[i]];
+        var inst = INST[r[0]];
+        var cells = '';
+        for (var ci = 0; ci < nCat; ci++) {
+          var v = getCatRank(r, S.round, ci);
+          cells += '<td class="num' + (ci === 0 ? ' sep' : '') + '" data-label="' + esc(CAT[ci]) + '">' +
+            (v < 0 ? '<span class="dash">—</span>' : fmt.format(v)) + '</td>';
+        }
+        html += '<tr>' +
+          '<td class="inst"><span class="name">' + esc(inst[1]) + '</span><span class="sub">Code: ' + esc(inst[0]) + '</span></td>' +
+          '<td class="prog"><span class="name">' + esc(PROG[r[1]]) + '</span></td>' +
+          cells + '</tr>';
+      }
+      document.getElementById('body').innerHTML = html;
+      var empty = document.getElementById('empty');
+      if (total === 0) {
+        empty.hidden = false;
+        empty.textContent = 'No seats match these filters. Clear a filter or shorten the search to see more.';
+        document.getElementById('count').textContent = '0 of ' + fmt.format(ROWS.length) + ' programmes';
+      } else {
+        empty.hidden = true;
+        document.getElementById('count').textContent = 'Showing ' + fmt.format(start + 1) + '–' + fmt.format(end) + ' of ' + fmt.format(total) + ' programmes';
+      }
+      document.getElementById('pageinfo').textContent = 'Page ' + (S.page + 1) + ' of ' + pages;
+      document.getElementById('prev').disabled = S.page === 0;
+      document.getElementById('next').disabled = S.page >= pages - 1;
+    }
+
+    function update() {
+      syncUrl();
+      view = applyFilters();
+      render();
+    }
+
+    var ui = bindDropdownAndShare(syncUrl);
+
+    var csvBtn = document.getElementById('dl-csv');
+    if (csvBtn) {
+      csvBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var rLabel = ROUNDS[S.round].label;
+        var headers = ['Institute Code', 'Institute', 'Program'].concat(CAT.map(function (c) { return rLabel + ' ' + c; }));
+        var lines = [headers.map(csvCell).join(',')];
+        for (var i = 0; i < view.length; i++) {
+          var r = ROWS[view[i]];
+          var rowVals = [INST[r[0]][0], INST[r[0]][1], PROG[r[1]]];
+          for (var ci = 0; ci < nCat; ci++) {
+            var v = getCatRank(r, S.round, ci);
+            rowVals.push(v < 0 ? '' : v);
+          }
+          lines.push(rowVals.map(csvCell).join(','));
+        }
+        downloadBlob('\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;', 'acpc-' + pageCfg.year + '-round' + (S.round + 1) + '-cutoffs.csv');
+      });
+    }
+
+    var xlsBtn = document.getElementById('dl-xls');
+    if (xlsBtn) {
+      xlsBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var rLabel = ROUNDS[S.round].label;
+        var headers = ['Institute Code', 'Institute', 'Program'].concat(CAT.map(function (c) { return rLabel + ' ' + c; }));
+        var dataRows = [];
+        for (var i = 0; i < view.length; i++) {
+          var r = ROWS[view[i]];
+          var rowVals = [INST[r[0]][0], INST[r[0]][1], PROG[r[1]]];
+          for (var ci = 0; ci < nCat; ci++) {
+            var v = getCatRank(r, S.round, ci);
+            rowVals.push(v < 0 ? '' : v);
+          }
+          dataRows.push(rowVals);
+        }
+        var blob = buildXlsxBlob(headers, dataRows);
+        downloadBlob(blob, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'acpc-' + pageCfg.year + '-round' + (S.round + 1) + '-cutoffs.xlsx');
+      });
+    }
+
+    var pdfBtn = document.getElementById('dl-pdf');
+    if (pdfBtn && window.FAMRAL_PDF) {
+      pdfBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var headers = ['Institute', 'Program'].concat(CAT);
+        var dataRows = [];
+        var limit = Math.min(view.length, 1500);
+        for (var i = 0; i < limit; i++) {
+          var r = ROWS[view[i]];
+          var rowVals = [INST[r[0]][1], PROG[r[1]]];
+          for (var ci = 0; ci < nCat; ci++) {
+            var v = getCatRank(r, S.round, ci);
+            rowVals.push(v < 0 ? '-' : fmt.format(v));
+          }
+          dataRows.push(rowVals);
+        }
+        var title = 'ACPC ' + pageCfg.year + ' Closing Ranks (' + ROUNDS[S.round].label + ')';
+        var subtitle = 'Exported ' + dataRows.length + ' of ' + view.length + ' matching programmes · Source: cutoff.famral.com';
+        var blob = window.FAMRAL_PDF.buildPdfBlob(title, subtitle, headers, dataRows);
+        downloadBlob(blob, 'application/pdf', 'acpc-' + pageCfg.year + '-round' + (S.round + 1) + '-cutoffs.pdf');
+      });
+    }
+
+    var timer;
+    document.getElementById('q').addEventListener('input', function (e) {
+      clearTimeout(timer);
+      var v = e.target.value;
+      timer = setTimeout(function () { S.q = v; S.page = 0; update(); }, 150);
+    });
+    [['f-inst', 'inst'], ['f-prog', 'prog'], ['f-cat', 'cat']].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (el) el.addEventListener('change', function (e) { S[p[1]] = e.target.value; S.page = 0; update(); });
+    });
+    document.getElementById('f-round').addEventListener('change', function (e) {
+      S.round = Number(e.target.value);
+      S.page = 0;
+      renderHead();
+      update();
+    });
+    var pageSizeEl = document.getElementById('f-pagesize');
+    if (pageSizeEl) {
+      pageSizeEl.addEventListener('change', function (e) { S.pageSize = Number(e.target.value) || 50; S.page = 0; render(); });
+    }
+    document.getElementById('clear').addEventListener('click', function () {
+      S.q = S.inst = S.prog = S.cat = '';
+      S.round = 0;
+      S.page = 0;
+      document.getElementById('q').value = '';
+      ['f-inst', 'f-prog', 'f-cat'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('f-round').value = '0';
+      renderHead();
+      update();
+    });
+    function go(delta) {
+      S.page += delta;
+      render();
+      document.getElementById('tablewrap').scrollIntoView({ block: 'start' });
+    }
+    document.getElementById('prev').addEventListener('click', function () { go(-1); });
+    document.getElementById('next').addEventListener('click', function () { go(1); });
+
+    renderHead();
+    update();
+  }
+
   function init(D) {
+    if (D.schema === 'acpc') return initAcpc(D);
     var isWbjee = D.schema === 'wbjee';
     var INST = D.inst, PROG = D.prog, QUOTA = D.quota, CAT = D.cat, GEN = D.gen || [];
     var STREAM = D.stream || [], SEAT = D.seat || [];
@@ -116,48 +696,6 @@
     var rankOffset = isWbjee ? 6 : 5;
     var instL = INST.map(function (x) { return (isWbjee ? x : x[0]).toLowerCase(); });
     var progL = PROG.map(function (x) { return (isWbjee ? x : (x[0] + ' ' + x[1])).toLowerCase(); });
-
-    var SEARCH_ALIASES = {
-      cse: ['computer science'],
-      cs: ['computer science'],
-      ece: ['electronics and communication'],
-      eee: ['electrical and electronics'],
-      ee: ['electrical engineering'],
-      me: ['mechanical engineering'],
-      mech: ['mechanical engineering'],
-      ce: ['civil engineering'],
-      che: ['chemical engineering'],
-      it: ['information technology'],
-      ai: ['artificial intelligence'],
-      ds: ['data science'],
-      ml: ['machine learning'],
-      iitb: ['bombay'],
-      iitd: ['delhi'],
-      iitm: ['madras'],
-      iitk: ['kanpur'],
-      iitkgp: ['kharagpur'],
-      iitr: ['roorkee'],
-      iitg: ['guwahati'],
-      iith: ['hyderabad'],
-      nitt: ['tiruchirappalli'],
-      nitk: ['surathkal', 'karnataka'],
-      nitw: ['warangal'],
-      nitr: ['rourkela'],
-      mnnit: ['allahabad'],
-      mnit: ['jaipur'],
-      vnit: ['nagpur'],
-      svnit: ['surat'],
-      ju: ['jadavpur'],
-      jgec: ['jalpaiguri'],
-      kgec: ['kalyani'],
-      tfw: ['tuition fee waiver']
-    };
-
-    function expandSearchTokens(rawQuery) {
-      return rawQuery.toLowerCase().split(/\s+/).filter(Boolean).map(function (tok) {
-        return SEARCH_ALIASES[tok] ? [tok].concat(SEARCH_ALIASES[tok]) : [tok];
-      });
-    }
 
     var S = {
       q: '',
@@ -468,67 +1006,8 @@
       render();
     }
 
-    // Download dropdown & Share button
-    var dlToggle = document.getElementById('dl-toggle');
-    var dlMenu = document.getElementById('dl-menu');
-    if (dlToggle && dlMenu) {
-      dlToggle.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var open = dlMenu.hidden;
-        dlMenu.hidden = !open;
-        dlToggle.setAttribute('aria-expanded', String(open));
-      });
-      document.addEventListener('click', function (e) {
-        if (!dlMenu.hidden && !dlMenu.contains(e.target) && e.target !== dlToggle) {
-          dlMenu.hidden = true;
-          dlToggle.setAttribute('aria-expanded', 'false');
-        }
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !dlMenu.hidden) {
-          dlMenu.hidden = true;
-          dlToggle.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
-
-    var shareBtn = document.getElementById('share-btn');
-    if (shareBtn) {
-      shareBtn.addEventListener('click', function () {
-        syncUrl();
-        var url = window.location.href;
-        var done = function () {
-          var orig = shareBtn.textContent;
-          shareBtn.textContent = 'Link copied!';
-          setTimeout(function () { shareBtn.textContent = orig; }, 2000);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(done).catch(function () {
-            window.prompt('Copy link:', url);
-          });
-        } else {
-          window.prompt('Copy link:', url);
-        }
-      });
-    }
-
-    // CSV & real XLSX exports
-    function downloadBlob(content, mime, filename) {
-      var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    }
-
-    function csvCell(v) {
-      var s = String(v == null ? '' : v);
-      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    }
+    var ui = bindDropdownAndShare(syncUrl);
+    var dlToggle = ui.dlToggle, dlMenu = ui.dlMenu;
 
     var csvBtn = document.getElementById('dl-csv');
     if (csvBtn) {

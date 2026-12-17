@@ -13,8 +13,12 @@
     }
 
     var pageW = 842, pageH = 595, margin = 28;
-    var colX = [28, 230, 440, 480, 535, 610, 665, 720, 775];
-    var maxLens = [38, 40, 6, 9, 13, 9, 9, 9, 9];
+    var colX = headers.length === 8
+      ? [28, 250, 470, 530, 590, 650, 710, 770]
+      : [28, 230, 440, 480, 535, 610, 665, 720, 775];
+    var maxLens = headers.length === 8
+      ? [42, 42, 9, 9, 9, 9, 9, 9]
+      : [38, 40, 6, 9, 13, 9, 9, 9, 9];
     var rowsPerPage = 34;
     var totalRows = Math.min(dataRows.length, 1500);
     var numPages = Math.max(1, Math.ceil(totalRows / rowsPerPage));
@@ -159,6 +163,20 @@
               woF < 0 ? '-' : fmt.format(woF),
               wcF < 0 ? '-' : fmt.format(wcF)
             ]);
+          }
+        } else if (raw && Array.isArray(raw.rounds) && Array.isArray(raw.cat) && Array.isArray(raw.rows) && Array.isArray(raw.inst) && Array.isArray(raw.inst[0])) {
+          headers = ['Institute', 'Program'].concat(raw.cat);
+          total = raw.rows.length;
+          var limA = Math.min(total, 1500);
+          var nCat = raw.cat.length;
+          for (var aIdx = 0; aIdx < limA; aIdx++) {
+            var ra = raw.rows[aIdx];
+            var rowOut = [raw.inst[ra[0]][1], raw.prog[ra[1]]];
+            for (var cIdx = 0; cIdx < nCat; cIdx++) {
+              var rv = ra[2 + cIdx];
+              rowOut.push(rv == null || rv < 0 ? '-' : fmt.format(rv));
+            }
+            dataRows.push(rowOut);
           }
         } else if (raw && Array.isArray(raw.rows)) {
           total = raw.rows.length;

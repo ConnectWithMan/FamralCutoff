@@ -13,6 +13,7 @@
       { href: '/josaa/', label: 'JoSAA', key: 'josaa' },
       { href: '/csab/', label: 'CSAB', key: 'csab' },
       { href: '/wbjee/', label: 'WBJEE', key: 'wbjee' },
+      { href: '/acpc/', label: 'ACPC', key: 'acpc' },
       { href: 'https://www.famral.com/', label: 'famral.com', key: 'famral' }
     ];
 
@@ -54,12 +55,14 @@
       leftText = 'Data is compiled from official CSAB releases. Verify on <a href="https://csab.nic.in/" target="_blank" rel="noopener noreferrer">Central Seat Allocation Board (CSAB)</a> before making admission decisions.';
     } else if (counselling === 'wbjee') {
       leftText = 'Data is compiled from official WBJEEB releases. Verify on <a href="https://wbjeeb.nic.in/" target="_blank" rel="noopener noreferrer">West Bengal Joint Entrance Examinations Board (WBJEEB)</a> before making admission decisions.';
+    } else if (counselling === 'acpc') {
+      leftText = 'Data is compiled from official ACPC Gujarat releases. Verify on <a href="https://acpc.gujarat.gov.in/" target="_blank" rel="noopener noreferrer">Admission Committee for Professional Courses (ACPC)</a> before making admission decisions.';
     }
 
     footerEl.innerHTML =
       '<div class="' + footClass + '">' +
         '<span>' + leftText + '</span>' +
-        '<span><a href="/">All Datasets</a> · <a href="/josaa/cutoff/">JoSAA</a> · <a href="/csab/cutoff/">CSAB</a> · <a href="/wbjee/cutoff/">WBJEE</a></span>' +
+        '<span><a href="/">All Datasets</a> · <a href="/josaa/cutoff/">JoSAA</a> · <a href="/csab/cutoff/">CSAB</a> · <a href="/wbjee/cutoff/">WBJEE</a> · <a href="/acpc/cutoff/">ACPC</a></span>' +
       '</div>';
   }
 })();

@@ -193,6 +193,27 @@
           rows: 1267
         }
       }
+    },
+    acpc: {
+      id: 'acpc',
+      schema: 'acpc',
+      name: 'ACPC Counselling',
+      shortName: 'ACPC',
+      officialName: 'Admission Committee for Professional Courses (ACPC), Gujarat',
+      officialUrl: 'https://acpc.gujarat.gov.in/',
+      rankMethodology:
+        'ACPC Gujarat conducts centralized counselling for B.E./B.Tech admissions across government, grant-in-aid (GIA), and self-financed (SFI) engineering institutes in Gujarat based on ACPC merit ranks (GUJCET + Board / JEE Main). Cutoff ranks are published category-wise (TFWS, OPEN, EWS, SEBC, SC, ST) for each round.',
+      datasets: {
+        2026: {
+          year: 2026,
+          url: '/acpc/cutoff/2026',
+          jsonUrl: '/acpc/cutoff/2026.json',
+          rounds: [1, 2, 3],
+          roundLabels: ['Round 1', 'Round 2', 'Round 3'],
+          lastUpdated: '2026-12-17',
+          rows: 995
+        }
+      }
     }
   };
 

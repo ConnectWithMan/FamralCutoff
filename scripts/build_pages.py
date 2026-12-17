@@ -53,6 +53,7 @@ DATASETS = [
     ("wbjee", 2024, "wbjee/cutoff/2024.json", "wbjee/cutoff/2024.html", [1, 2, 3], False),
     ("wbjee", 2023, "wbjee/cutoff/2023.json", "wbjee/cutoff/2023.html", [1, 2, 3], False),
     ("wbjee", 2022, "wbjee/cutoff/2022.json", "wbjee/cutoff/2022.html", [1, 2], False),
+    ("acpc", 2026, "acpc/cutoff/2026.json", "acpc/cutoff/2026.html", [1, 2, 3], False),
 ]
 
 COUNSELLING_META = {
@@ -86,6 +87,17 @@ COUNSELLING_META = {
             "WBJEE Seats use WBJEE General Merit Rank (GMR) or Pharmacy Merit Rank (PMR), while JEE(Main) Seats use JEE (Main) CRL ranks."
         ),
     },
+    "acpc": {
+        "name": "ACPC Counselling",
+        "short": "ACPC",
+        "official_name": "Admission Committee for Professional Courses (ACPC), Gujarat",
+        "official_url": "https://acpc.gujarat.gov.in/",
+        "methodology": (
+            "ACPC Gujarat conducts centralized counselling for B.E./B.Tech admissions across government, grant-in-aid (GIA), and self-financed (SFI) "
+            "engineering institutes in Gujarat based on ACPC merit ranks (GUJCET + Board / JEE Main). Cutoff ranks are published category-wise "
+            "(TFWS, OPEN, EWS, SEBC, SC, ST) for each round."
+        ),
+    },
 }
 
 FAVICON = (
@@ -109,6 +121,8 @@ def esc(s) -> str:
 def fmt_num(v) -> str:
     if v is None or v < 0:
         return "—"
+    if isinstance(v, float) and not v.is_integer():
+        return f"{v:,.1f}"
     return f"{int(v):,}"
 
 
@@ -156,12 +170,37 @@ def load_normalized(path: str, rounds: list[int], has_prep: bool):
             ])
         return {"inst": inst, "prog": prog, "quota": quota, "cat": cat, "gen": gen, "rows": rows, "rounds": rounds, "has_prep": False}
 
+    if isinstance(raw.get("rounds"), list) and raw["rounds"] and isinstance(raw["rounds"][0], dict):
+        raw["rounds_meta"] = raw["rounds"]
     raw["rounds"] = rounds
     raw["has_prep"] = has_prep
     return raw
 
 
 def render_preview_rows(ds: dict, limit: int = 25) -> str:
+    if "rounds_meta" in ds:
+        inst, prog, cat, rows = ds["inst"], ds["prog"], ds["cat"], ds["rows"]
+        n_cat = len(cat)
+        out = []
+        for r in rows[:limit]:
+            icode, iname = inst[r[0]][0], inst[r[0]][1]
+            pname = prog[r[1]]
+            cells = []
+            for ci in range(n_cat):
+                idx = 2 + ci
+                v = r[idx] if idx < len(r) else -1
+                sep = " sep" if ci == 0 else ""
+                val_html = '<span class="dash">—</span>' if (v is None or v < 0) else fmt_num(v)
+                cells.append(f'<td class="num{sep}" data-label="{esc(cat[ci])}">{val_html}</td>')
+            out.append(
+                f'<tr>'
+                f'<td class="inst"><span class="name">{esc(iname)}</span><span class="sub">Code: {esc(icode)}</span></td>'
+                f'<td class="prog"><span class="name">{esc(pname)}</span></td>'
+                f'{"".join(cells)}'
+                f'</tr>'
+            )
+        return "\n        ".join(out)
+
     is_wbjee = "stream" in ds and "seat" in ds
     inst, prog, quota, cat, rows = ds["inst"], ds["prog"], ds["quota"], ds["cat"], ds["rows"]
     n_rounds = len(ds["rounds"])
@@ -236,11 +275,18 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
         inst_scope = "IIT, NIT, IIIT and other GFTI"
     elif counselling == "csab":
         inst_scope = "NIT, IIIT and other GFTI"
+    elif counselling == "acpc":
+        inst_scope = "Gujarat B.E./B.Tech"
     else:
         inst_scope = "West Bengal B.E./B.Tech, B.Pharm and B.Arch"
     is_wbjee = counselling == "wbjee"
-    title = f"{cmeta['short']} {year} Cutoff: Opening & Closing Ranks | Famral Cutoff"
-    desc = f"Search and filter {cmeta['short']} {year} opening and closing ranks ({round_str}) for {inst_scope} seats. Compare rounds, view historical trends and download CSV, Excel or JSON."
+    is_acpc = counselling == "acpc"
+    if is_acpc:
+        title = f"{cmeta['short']} {year} Cutoff: Category-Wise Closing Ranks | Famral Cutoff"
+        desc = f"Search and filter {cmeta['short']} {year} category-wise closing ranks ({round_str}) for {inst_scope} engineering colleges. Filter by institute, branch or category and download CSV, Excel, PDF or JSON."
+    else:
+        title = f"{cmeta['short']} {year} Cutoff: Opening & Closing Ranks | Famral Cutoff"
+        desc = f"Search and filter {cmeta['short']} {year} opening and closing ranks ({round_str}) for {inst_scope} seats. Compare rounds, view historical trends and download CSV, Excel or JSON."
     canonical = f"{BASE_URL}/{counselling}/cutoff/{year}"
     json_url = f"{BASE_URL}/{json_path}"
 
@@ -276,27 +322,65 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
             cls = ' class="btn sm primary"' if y == year else ' class="btn sm ghost"'
             year_links.append(f'<a{cls} href="/{c}/cutoff/{y}">{y}</a>')
 
-    search_placeholder = "For example: Jadavpur University CSE, Heritage, or B.Pharm" if is_wbjee else "For example: NIT Trichy CSE, IITB, or Computer Science"
-    if is_wbjee:
-        filter_selects = """      <div class="field"><label for="f-stream">Stream</label><select id="f-stream"></select></div>
+    if is_acpc:
+        search_placeholder = "For example: LDCE Computer, DAIICT, Nirma, or Civil"
+        filter_selects = """      <div class="field"><label for="f-round">Round</label><select id="f-round"></select></div>
+      <div class="field"><label for="f-inst">Institute</label><select id="f-inst"></select></div>
+      <div class="field"><label for="f-prog">Branch</label><select id="f-prog"></select></div>
+      <div class="field"><label for="f-cat">Category</label><select id="f-cat"></select></div>"""
+        round_controls = ""
+        first_round_meta = ds["rounds_meta"][0]
+        grp_header = f"""          <th class="seat" colspan="2" scope="colgroup">Institute &amp; Program</th>
+          <th class="sep" colspan="{len(ds['cat'])}" scope="colgroup" id="grp-round">{esc(first_round_meta['label'])} — {esc(first_round_meta.get('note', ''))}</th>"""
+        cat_ths = "\n".join(
+            f'          <th scope="col" class="num{" sep" if i == 0 else ""}">{esc(c)}</th>'
+            for i, c in enumerate(ds["cat"])
+        )
+        col_headers_full = f"""          <th scope="col">Institute</th>
+          <th scope="col">Program</th>
+{cat_ths}"""
+        hero_h1 = f"{cmeta['short']} {year} category-wise closing ranks"
+        hero_p = f"{round_str} cutoffs for Gujarat B.E./B.Tech colleges. Search by institute or branch, switch rounds, and export to CSV, Excel, PDF or JSON."
+        row_noun = "programmes"
+        method_note = f'Lower rank indicates higher merit. “—” indicates that no seat was allotted or no cutoff was published for that category in the selected round. Official source: <a href="{esc(cmeta["official_url"])}" target="_blank" rel="noopener noreferrer">{esc(cmeta["official_url"])}</a>.'
+    else:
+        search_placeholder = "For example: Jadavpur University CSE, Heritage, or B.Pharm" if is_wbjee else "For example: NIT Trichy CSE, IITB, or Computer Science"
+        if is_wbjee:
+            filter_selects = """      <div class="field"><label for="f-stream">Stream</label><select id="f-stream"></select></div>
       <div class="field"><label for="f-seat">Seat type</label><select id="f-seat"></select></div>
       <div class="field"><label for="f-quota">Quota</label><select id="f-quota"></select></div>
       <div class="field"><label for="f-cat">Category</label><select id="f-cat"></select></div>"""
-        col_headers = """          <th scope="col">Institute</th>
+            col_headers = """          <th scope="col">Institute</th>
           <th scope="col">Program</th>
           <th scope="col">Seat</th>
           <th scope="col">Quota</th>
           <th scope="col">Category</th>"""
-    else:
-        filter_selects = """      <div class="field"><label for="f-type">Institute type</label><select id="f-type"></select></div>
+        else:
+            filter_selects = """      <div class="field"><label for="f-type">Institute type</label><select id="f-type"></select></div>
       <div class="field"><label for="f-quota">Quota</label><select id="f-quota"></select></div>
       <div class="field"><label for="f-cat">Seat type / Category</label><select id="f-cat"></select></div>
       <div class="field"><label for="f-gen">Gender</label><select id="f-gen"></select></div>"""
-        col_headers = """          <th scope="col">Institute</th>
+            col_headers = """          <th scope="col">Institute</th>
           <th scope="col">Program</th>
           <th scope="col">Quota</th>
           <th scope="col">Category</th>
           <th scope="col">Gender</th>"""
+        round_controls = """      <div class="field"><label for="f-ra">Compare from</label><select id="f-ra"></select></div>
+      <div class="field"><label for="f-rb">Compare to</label><select id="f-rb"></select></div>"""
+        grp_header = f"""          <th class="seat" colspan="5" scope="colgroup">Seat</th>
+          <th class="sep" colspan="2" scope="colgroup" id="grp-ra">Round {rounds[0]}</th>
+          <th class="sep" colspan="2" scope="colgroup" id="grp-rb">Round {rounds[-1]}</th>
+          <th class="sep" scope="col"></th>"""
+        col_headers_full = f"""{col_headers}
+          <th scope="col" class="num sep">Opening</th>
+          <th scope="col" class="num">Closing</th>
+          <th scope="col" class="num sep">Opening</th>
+          <th scope="col" class="num">Closing</th>
+          <th scope="col" class="num sep">Closing shift</th>"""
+        hero_h1 = f"{cmeta['short']} {year} opening and closing ranks"
+        hero_p = f"{round_str} cutoffs for every {inst_scope} seat. Search by college or branch, compare rounds or historical years, and export to CSV, Excel or JSON."
+        row_noun = "seats"
+        method_note = f'Lower rank indicates higher merit. “Closing shift” is the compared target round closing rank minus the starting round closing rank: a positive number means the seat closed at a higher rank (easier to get) in the later round. Official source: <a href="{esc(cmeta["official_url"])}" target="_blank" rel="noopener noreferrer">{esc(cmeta["official_url"])}</a>.'
 
     page_html = f"""<!doctype html>
 <html lang="en">
@@ -322,6 +406,12 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
 {json.dumps(schema, indent=2)}
 </script>
 <link rel="stylesheet" href="/assets/css/site.css">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P9H9FV83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+</script>
 </head>
 <body>
 
@@ -330,8 +420,8 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
 <section class="hero">
   <div>
     <nav class="crumb" aria-label="Breadcrumb"><a href="/">Famral Cutoff</a> / <a href="/{counselling}/">{cmeta['short']}</a> / <a href="/{counselling}/cutoff/">Cutoff</a> / <span>{year}</span></nav>
-    <h1>{cmeta['short']} {year} opening and closing ranks</h1>
-    <p>{round_str} cutoffs for every {inst_scope} seat. Search by college or branch, compare rounds or historical years, and export to CSV, Excel or JSON.</p>
+    <h1>{hero_h1}</h1>
+    <p>{hero_p}</p>
   </div>
   <div class="hero-actions">
     <div class="dropdown">
@@ -353,7 +443,7 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
       <span><strong>Counselling:</strong> {esc(cmeta['name'])}</span>
       <span><strong>Year:</strong> {year}</span>
       <span><strong>Rounds:</strong> {esc(', '.join(f'Round {r}' for r in rounds))}</span>
-      <span><strong>Seats:</strong> {fmt_num(len(ds['rows']))}</span>
+      <span><strong>{"Programmes" if is_acpc else "Seats"}:</strong> {fmt_num(len(ds['rows']))}</span>
       <span><strong>Updated:</strong> {LAST_UPDATED}</span>
       <span><strong>Source:</strong> <a href="{esc(cmeta['official_url'])}" target="_blank" rel="noopener noreferrer">{esc(cmeta['official_name'])}</a></span>
     </div>
@@ -369,14 +459,13 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
     </div>
     <div class="row-selects">
 {filter_selects}
-      <div class="field"><label for="f-ra">Compare from</label><select id="f-ra"></select></div>
-      <div class="field"><label for="f-rb">Compare to</label><select id="f-rb"></select></div>
+{round_controls}
       <div class="field"><button class="btn" id="clear" type="button">Clear filters</button></div>
     </div>
   </section>
 
   <div class="meta" aria-live="polite">
-    <span id="count">Showing 1–25 of {fmt_num(len(ds['rows']))} seats (preview)</span>
+    <span id="count">Showing 1–25 of {fmt_num(len(ds['rows']))} {row_noun} (preview)</span>
     <div class="meta-right">
       <label for="f-pagesize">Rows per page</label>
       <select id="f-pagesize">
@@ -391,18 +480,10 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
     <table>
       <thead>
         <tr class="groups">
-          <th class="seat" colspan="5" scope="colgroup">Seat</th>
-          <th class="sep" colspan="2" scope="colgroup" id="grp-ra">Round {rounds[0]}</th>
-          <th class="sep" colspan="2" scope="colgroup" id="grp-rb">Round {rounds[-1]}</th>
-          <th class="sep" scope="col"></th>
+{grp_header}
         </tr>
         <tr class="cols" id="cols">
-{col_headers}
-          <th scope="col" class="num sep">Opening</th>
-          <th scope="col" class="num">Closing</th>
-          <th scope="col" class="num sep">Opening</th>
-          <th scope="col" class="num">Closing</th>
-          <th scope="col" class="num sep">Closing shift</th>
+{col_headers_full}
         </tr>
       </thead>
       <tbody id="body">
@@ -421,7 +502,7 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
   <section class="card methodology" aria-label="Rank methodology">
     <h2>Rank methodology &amp; data notes</h2>
     <p>{esc(cmeta['methodology'])}</p>
-    <p>Lower rank indicates higher merit. “Closing shift” is the compared target round closing rank minus the starting round closing rank: a positive number means the seat closed at a higher rank (easier to get) in the later round. Official source: <a href="{esc(cmeta['official_url'])}" target="_blank" rel="noopener noreferrer">{esc(cmeta['official_url'])}</a>.</p>
+    <p>{method_note}</p>
   </section>
 </main>
 
@@ -607,6 +688,12 @@ def build_institute_pages(all_data: dict):
 {json.dumps(schema, indent=2)}
 </script>
 <link rel="stylesheet" href="/assets/css/site.css">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P9H9FV83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+</script>
 </head>
 <body>
 
@@ -812,6 +899,12 @@ def build_institute_pages(all_data: dict):
 <link rel="canonical" href="{BASE_URL}/institutes/">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="/assets/css/site.css">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P9H9FV83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+</script>
 </head>
 <body>
 <header class="top">
@@ -901,6 +994,8 @@ def build_sitemap():
         (f"{BASE_URL}/csab/cutoff/", LAST_UPDATED),
         (f"{BASE_URL}/wbjee/", LAST_UPDATED),
         (f"{BASE_URL}/wbjee/cutoff/", LAST_UPDATED),
+        (f"{BASE_URL}/acpc/", LAST_UPDATED),
+        (f"{BASE_URL}/acpc/cutoff/", LAST_UPDATED),
     ]
     for c, y, _, _, _, _ in DATASETS:
         urls.append((f"{BASE_URL}/{c}/cutoff/{y}", LAST_UPDATED))
