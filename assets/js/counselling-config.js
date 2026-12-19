@@ -214,6 +214,63 @@
           rows: 995
         }
       }
+    },
+    bitsat: {
+      id: 'bitsat',
+      schema: 'bitsat',
+      name: 'BITSAT Cutoffs',
+      shortName: 'BITSAT',
+      officialName: 'Birla Institute of Technology & Science (BITS Pilani)',
+      officialUrl: 'https://admissions.bits-pilani.ac.in/FD/BITSAT_cutOffs.html',
+      rankMethodology:
+        'BITSAT admissions are based on BITSAT scores (out of 390 marks) across Pilani, K.K. Birla Goa, and Hyderabad campuses. Higher score indicates higher merit. If there are more candidates at a particular cut-off score than seats available, BITS Pilani applies the bracketing rule using PCM (Physics, Chemistry, Mathematics) scores.',
+      datasets: {
+        2026: {
+          year: 2026,
+          academicYear: '2026-2027',
+          url: '/bitsat/cutoff/2026',
+          jsonUrl: '/bitsat/cutoff/2026.json',
+          maxMarks: 390,
+          lastUpdated: '2026-12-20',
+          rows: 50
+        },
+        2025: {
+          year: 2025,
+          academicYear: '2025-2026',
+          url: '/bitsat/cutoff/2025',
+          jsonUrl: '/bitsat/cutoff/2025.json',
+          maxMarks: 390,
+          lastUpdated: '2026-12-20',
+          rows: 48
+        },
+        2024: {
+          year: 2024,
+          academicYear: '2024-2025',
+          url: '/bitsat/cutoff/2024',
+          jsonUrl: '/bitsat/cutoff/2024.json',
+          maxMarks: 390,
+          lastUpdated: '2026-12-20',
+          rows: 41
+        },
+        2023: {
+          year: 2023,
+          academicYear: '2023-2024',
+          url: '/bitsat/cutoff/2023',
+          jsonUrl: '/bitsat/cutoff/2023.json',
+          maxMarks: 390,
+          lastUpdated: '2026-12-20',
+          rows: 38
+        },
+        2022: {
+          year: 2022,
+          academicYear: '2022-2023',
+          url: '/bitsat/cutoff/2022',
+          jsonUrl: '/bitsat/cutoff/2022.json',
+          maxMarks: 390,
+          lastUpdated: '2026-12-20',
+          rows: 38
+        }
+      }
     }
   };
 

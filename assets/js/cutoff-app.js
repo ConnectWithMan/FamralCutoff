@@ -59,6 +59,19 @@
       return D;
     }
 
+    if (raw && Array.isArray(raw.campus) && Array.isArray(raw.prog) && Array.isArray(raw.rows)) {
+      return {
+        schema: 'bitsat',
+        campus: raw.campus,
+        prog: raw.prog,
+        rows: raw.rows,
+        maxMarks: raw.max_marks || dsMeta.maxMarks || 390,
+        academicYear: raw.year || dsMeta.academicYear || String(dsMeta.year),
+        note: raw.note || '',
+        source: raw.source || ''
+      };
+    }
+
     if (raw && Array.isArray(raw.rounds) && Array.isArray(raw.cat) && Array.isArray(raw.rows) && Array.isArray(raw.inst) && Array.isArray(raw.inst[0])) {
       return {
         schema: 'acpc',
@@ -682,7 +695,308 @@
     update();
   }
 
+  function initBitsat(D) {
+    var CAMPUS = D.campus, PROG = D.prog, ROWS = D.rows, MAX_MARKS = D.maxMarks || 390;
+    var campusL = CAMPUS.map(function (x) { return x.toLowerCase(); });
+    var progL = PROG.map(function (x) { return x.toLowerCase(); });
+
+    function getDegree(p) {
+      if (p.indexOf('M.Sc.') === 0) return 'M.Sc.';
+      if (p.indexOf('B. Pharm') === 0) return 'B. Pharm';
+      return 'B.E.';
+    }
+
+    var S = {
+      q: '',
+      campus: '',
+      deg: '',
+      prog: '',
+      key: null,
+      dir: 1,
+      page: 0,
+      pageSize: 50
+    };
+
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('q')) S.q = params.get('q');
+    if (params.get('campus')) S.campus = params.get('campus');
+    if (params.get('deg')) S.deg = params.get('deg');
+    if (params.get('prog')) S.prog = params.get('prog');
+
+    var view = [];
+
+    function fillSelect(id, allLabel, opts) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = (allLabel ? '<option value="">' + esc(allLabel) + '</option>' : '') +
+        opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+    }
+
+    var campusOpts = CAMPUS.map(function (c, idx) { return [String(idx), 'BITS ' + c]; });
+    var degSet = [];
+    PROG.forEach(function (p) {
+      var d = getDegree(p);
+      if (degSet.indexOf(d) === -1) degSet.push(d);
+    });
+    var degOpts = degSet.map(function (d) { return [d, d]; });
+    var progOpts = PROG.map(function (p, idx) { return [String(idx), p]; })
+      .sort(function (a, b) { return a[1].localeCompare(b[1]); });
+
+    fillSelect('f-campus', 'All campuses', campusOpts);
+    fillSelect('f-deg', 'All degrees', degOpts);
+    fillSelect('f-prog', 'All programmes', progOpts);
+
+    document.getElementById('q').value = S.q;
+    document.getElementById('f-campus').value = S.campus;
+    document.getElementById('f-deg').value = S.deg;
+    document.getElementById('f-prog').value = S.prog;
+
+    var COLS = [
+      { k: 'campus', label: 'Campus' },
+      { k: 'prog', label: 'Program' },
+      { k: 'score', label: 'Cutoff Score', num: 1, sep: 1 },
+      { k: 'max', label: 'Max Marks', num: 1 }
+    ];
+
+    var KEY = {
+      campus: function (r) { return CAMPUS[r[0]]; },
+      prog: function (r) { return PROG[r[1]]; },
+      score: function (r) { return r[2] == null || r[2] < 0 ? null : r[2]; },
+      max: function () { return MAX_MARKS; }
+    };
+
+    var colsEl = document.getElementById('cols');
+
+    function renderHead() {
+      colsEl.innerHTML = COLS.map(function (c) {
+        var active = S.key === c.k;
+        var arrow = active ? (S.dir > 0 ? '▲' : '▼') : '';
+        var aria = active ? (S.dir > 0 ? 'ascending' : 'descending') : 'none';
+        return '<th scope="col" class="' + (c.num ? 'num ' : '') + (c.sep ? 'sep' : '') + '" aria-sort="' + aria + '">' +
+          '<button type="button" class="sort" data-k="' + c.k + '">' + esc(c.label) + '<span class="arrow" aria-hidden="true">' + arrow + '</span></button></th>';
+      }).join('');
+    }
+
+    colsEl.addEventListener('click', function (e) {
+      var b = e.target.closest('button.sort');
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (S.key === k) S.dir *= -1;
+      else { S.key = k; S.dir = (k === 'score') ? -1 : 1; }
+      S.page = 0;
+      renderHead();
+      sortView();
+      render();
+    });
+
+    function sortView() {
+      if (!S.key) return;
+      var fn = KEY[S.key];
+      var d = S.dir;
+      view.sort(function (ia, ib) {
+        var va = fn(ROWS[ia]);
+        var vb = fn(ROWS[ib]);
+        if (va === null && vb === null) return 0;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * d;
+        return String(va).localeCompare(String(vb)) * d;
+      });
+    }
+
+    function syncUrl() {
+      var p = new URLSearchParams();
+      if (S.q) p.set('q', S.q);
+      if (S.campus !== '') p.set('campus', S.campus);
+      if (S.deg) p.set('deg', S.deg);
+      if (S.prog !== '') p.set('prog', S.prog);
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+    }
+
+    function update() {
+      var tokenGroups = expandSearchTokens(S.q);
+      var cIdxFilter = S.campus === '' ? -1 : Number(S.campus);
+      var pIdxFilter = S.prog === '' ? -1 : Number(S.prog);
+      view = [];
+      for (var i = 0; i < ROWS.length; i++) {
+        var r = ROWS[i];
+        if (cIdxFilter >= 0 && r[0] !== cIdxFilter) continue;
+        if (pIdxFilter >= 0 && r[1] !== pIdxFilter) continue;
+        if (S.deg && getDegree(PROG[r[1]]) !== S.deg) continue;
+        if (tokenGroups.length) {
+          var cStr = campusL[r[0]];
+          var pStr = progL[r[1]];
+          var ok = true;
+          for (var t = 0; t < tokenGroups.length; t++) {
+            var alts = tokenGroups[t];
+            var hit = false;
+            for (var a = 0; a < alts.length; a++) {
+              if (cStr.indexOf(alts[a]) !== -1 || pStr.indexOf(alts[a]) !== -1) {
+                hit = true;
+                break;
+              }
+            }
+            if (!hit) { ok = false; break; }
+          }
+          if (!ok) continue;
+        }
+        view.push(i);
+      }
+      sortView();
+      syncUrl();
+      render();
+    }
+
+    var tbody = document.getElementById('body');
+    var empty = document.getElementById('empty');
+    var countEl = document.getElementById('count');
+    var prevBtn = document.getElementById('prev');
+    var nextBtn = document.getElementById('next');
+    var pageInfo = document.getElementById('pageinfo');
+
+    function render() {
+      var total = view.length;
+      var pages = Math.max(1, Math.ceil(total / S.pageSize));
+      if (S.page >= pages) S.page = pages - 1;
+      var start = S.page * S.pageSize;
+      var end = Math.min(total, start + S.pageSize);
+
+      countEl.textContent = total
+        ? 'Showing ' + fmt.format(start + 1) + '–' + fmt.format(end) + ' of ' + fmt.format(total) + ' programmes (out of ' + fmt.format(ROWS.length) + ')'
+        : 'Showing 0 of ' + fmt.format(ROWS.length) + ' programmes';
+      pageInfo.textContent = 'Page ' + (S.page + 1) + ' of ' + pages;
+      prevBtn.disabled = S.page <= 0;
+      nextBtn.disabled = S.page >= pages - 1;
+
+      if (!total) {
+        tbody.innerHTML = '';
+        empty.hidden = false;
+        empty.textContent = 'No programmes match the active filters.';
+        return;
+      }
+      empty.hidden = true;
+
+      var html = [];
+      for (var i = start; i < end; i++) {
+        var r = ROWS[view[i]];
+        var cname = 'BITS ' + CAMPUS[r[0]];
+        var pname = PROG[r[1]];
+        var scoreHtml = (r[2] == null || r[2] < 0) ? '<span class="dash">—</span>' : fmt.format(r[2]);
+        html.push(
+          '<tr>' +
+          '<td class="inst"><span class="name">' + esc(cname) + '</span></td>' +
+          '<td class="prog"><span class="name">' + esc(pname) + '</span></td>' +
+          '<td class="num sep" data-label="Cutoff Score">' + scoreHtml + '</td>' +
+          '<td class="num" data-label="Max Marks">' + fmt.format(MAX_MARKS) + '</td>' +
+          '</tr>'
+        );
+      }
+      tbody.innerHTML = html.join('');
+    }
+
+    var ui = bindDropdownAndShare(syncUrl);
+
+    var csvBtn = document.getElementById('dl-csv');
+    if (csvBtn) {
+      csvBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var lines = [['Campus', 'Program', 'Cutoff Score', 'Max Marks'].map(csvCell).join(',')];
+        for (var i = 0; i < view.length; i++) {
+          var r = ROWS[view[i]];
+          lines.push([
+            'BITS ' + CAMPUS[r[0]],
+            PROG[r[1]],
+            r[2] == null || r[2] < 0 ? '' : r[2],
+            MAX_MARKS
+          ].map(csvCell).join(','));
+        }
+        downloadBlob('\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8', 'bitsat-' + pageCfg.year + '-cutoffs.csv');
+      });
+    }
+
+    var xlsBtn = document.getElementById('dl-xls');
+    if (xlsBtn) {
+      xlsBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var headers = ['Campus', 'Program', 'Cutoff Score', 'Max Marks'];
+        var dataRows = [];
+        for (var i = 0; i < view.length; i++) {
+          var r = ROWS[view[i]];
+          dataRows.push([
+            'BITS ' + CAMPUS[r[0]],
+            PROG[r[1]],
+            r[2] == null || r[2] < 0 ? '' : r[2],
+            MAX_MARKS
+          ]);
+        }
+        var blob = buildXlsxBlob(headers, dataRows);
+        downloadBlob(blob, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'bitsat-' + pageCfg.year + '-cutoffs.xlsx');
+      });
+    }
+
+    var pdfBtn = document.getElementById('dl-pdf');
+    if (pdfBtn && window.FAMRAL_PDF) {
+      pdfBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var headers = ['Campus', 'Program', 'Cutoff Score', 'Max Marks'];
+        var dataRows = [];
+        var limit = Math.min(view.length, 1500);
+        for (var i = 0; i < limit; i++) {
+          var r = ROWS[view[i]];
+          dataRows.push([
+            'BITS ' + CAMPUS[r[0]],
+            PROG[r[1]],
+            r[2] == null || r[2] < 0 ? '-' : fmt.format(r[2]),
+            fmt.format(MAX_MARKS)
+          ]);
+        }
+        var title = 'BITSAT ' + D.academicYear + ' Cutoff Scores';
+        var subtitle = 'Exported ' + dataRows.length + ' of ' + view.length + ' matching programmes · Source: cutoff.famral.com';
+        var blob = window.FAMRAL_PDF.buildPdfBlob(title, subtitle, headers, dataRows);
+        downloadBlob(blob, 'application/pdf', 'bitsat-' + pageCfg.year + '-cutoffs.pdf');
+      });
+    }
+
+    var timer;
+    document.getElementById('q').addEventListener('input', function (e) {
+      clearTimeout(timer);
+      var v = e.target.value;
+      timer = setTimeout(function () { S.q = v; S.page = 0; update(); }, 150);
+    });
+    [['f-campus', 'campus'], ['f-deg', 'deg'], ['f-prog', 'prog']].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (el) el.addEventListener('change', function (e) { S[p[1]] = e.target.value; S.page = 0; update(); });
+    });
+    var pageSizeEl = document.getElementById('f-pagesize');
+    if (pageSizeEl) {
+      pageSizeEl.addEventListener('change', function (e) { S.pageSize = Number(e.target.value) || 50; S.page = 0; render(); });
+    }
+    document.getElementById('clear').addEventListener('click', function () {
+      S.q = S.campus = S.deg = S.prog = '';
+      S.page = 0;
+      document.getElementById('q').value = '';
+      ['f-campus', 'f-deg', 'f-prog'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      renderHead();
+      update();
+    });
+    function go(delta) {
+      S.page += delta;
+      render();
+      document.getElementById('tablewrap').scrollIntoView({ block: 'start' });
+    }
+    document.getElementById('prev').addEventListener('click', function () { go(-1); });
+    document.getElementById('next').addEventListener('click', function () { go(1); });
+
+    renderHead();
+    update();
+  }
+
   function init(D) {
+    if (D.schema === 'bitsat') return initBitsat(D);
     if (D.schema === 'acpc') return initAcpc(D);
     var isWbjee = D.schema === 'wbjee';
     var INST = D.inst, PROG = D.prog, QUOTA = D.quota, CAT = D.cat, GEN = D.gen || [];

@@ -54,6 +54,11 @@ DATASETS = [
     ("wbjee", 2023, "wbjee/cutoff/2023.json", "wbjee/cutoff/2023.html", [1, 2, 3], False),
     ("wbjee", 2022, "wbjee/cutoff/2022.json", "wbjee/cutoff/2022.html", [1, 2], False),
     ("acpc", 2026, "acpc/cutoff/2026.json", "acpc/cutoff/2026.html", [1, 2, 3], False),
+    ("bitsat", 2026, "bitsat/cutoff/2026.json", "bitsat/cutoff/2026.html", [], False),
+    ("bitsat", 2025, "bitsat/cutoff/2025.json", "bitsat/cutoff/2025.html", [], False),
+    ("bitsat", 2024, "bitsat/cutoff/2024.json", "bitsat/cutoff/2024.html", [], False),
+    ("bitsat", 2023, "bitsat/cutoff/2023.json", "bitsat/cutoff/2023.html", [], False),
+    ("bitsat", 2022, "bitsat/cutoff/2022.json", "bitsat/cutoff/2022.html", [], False),
 ]
 
 COUNSELLING_META = {
@@ -96,6 +101,17 @@ COUNSELLING_META = {
             "ACPC Gujarat conducts centralized counselling for B.E./B.Tech admissions across government, grant-in-aid (GIA), and self-financed (SFI) "
             "engineering institutes in Gujarat based on ACPC merit ranks (GUJCET + Board / JEE Main). Cutoff ranks are published category-wise "
             "(TFWS, OPEN, EWS, SEBC, SC, ST) for each round."
+        ),
+    },
+    "bitsat": {
+        "name": "BITSAT Cutoffs",
+        "short": "BITSAT",
+        "official_name": "Birla Institute of Technology & Science (BITS Pilani)",
+        "official_url": "https://admissions.bits-pilani.ac.in/FD/BITSAT_cutOffs.html",
+        "methodology": (
+            "BITSAT admissions are based on BITSAT scores (out of 390 marks) across Pilani, K.K. Birla Goa, and Hyderabad campuses. "
+            "Higher score indicates higher merit. If there are more candidates at a particular cut-off score than seats available, "
+            "BITS Pilani applies the bracketing rule using PCM (Physics, Chemistry, Mathematics) scores."
         ),
     },
 }
@@ -178,6 +194,24 @@ def load_normalized(path: str, rounds: list[int], has_prep: bool):
 
 
 def render_preview_rows(ds: dict, limit: int = 25) -> str:
+    if "campus" in ds and "prog" in ds:
+        campus, prog, rows = ds["campus"], ds["prog"], ds["rows"]
+        max_marks = fmt_num(ds.get("max_marks", 390))
+        out = []
+        for r in rows[:limit]:
+            cname = f"BITS {campus[r[0]]}"
+            pname = prog[r[1]]
+            score_html = '<span class="dash">—</span>' if (r[2] is None or r[2] < 0) else fmt_num(r[2])
+            out.append(
+                f'<tr>'
+                f'<td class="inst"><span class="name">{esc(cname)}</span></td>'
+                f'<td class="prog"><span class="name">{esc(pname)}</span></td>'
+                f'<td class="num sep" data-label="Cutoff Score">{score_html}</td>'
+                f'<td class="num" data-label="Max Marks">{max_marks}</td>'
+                f'</tr>'
+            )
+        return "\n        ".join(out)
+
     if "rounds_meta" in ds:
         inst, prog, cat, rows = ds["inst"], ds["prog"], ds["cat"], ds["rows"]
         n_cat = len(cat)
@@ -270,18 +304,31 @@ def render_preview_rows(ds: dict, limit: int = 25) -> str:
 def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, json_path: str):
     cmeta = COUNSELLING_META[counselling]
     rounds = ds["rounds"]
-    round_str = " and ".join(f"Round {r}" for r in rounds) if len(rounds) == 2 else ", ".join(f"Round {r}" for r in rounds[:-1]) + f" and Round {rounds[-1]}"
+    if len(rounds) == 0:
+        round_str = ""
+    elif len(rounds) == 2:
+        round_str = " and ".join(f"Round {r}" for r in rounds)
+    else:
+        round_str = ", ".join(f"Round {r}" for r in rounds[:-1]) + f" and Round {rounds[-1]}"
     if counselling == "josaa":
         inst_scope = "IIT, NIT, IIIT and other GFTI"
     elif counselling == "csab":
         inst_scope = "NIT, IIIT and other GFTI"
     elif counselling == "acpc":
         inst_scope = "Gujarat B.E./B.Tech"
+    elif counselling == "bitsat":
+        inst_scope = "BITS Pilani, Goa and Hyderabad"
     else:
         inst_scope = "West Bengal B.E./B.Tech, B.Pharm and B.Arch"
     is_wbjee = counselling == "wbjee"
     is_acpc = counselling == "acpc"
-    if is_acpc:
+    is_bitsat = counselling == "bitsat"
+    if is_bitsat:
+        acad_year = ds.get("year", str(year))
+        max_marks = ds.get("max_marks", 390)
+        title = f"{cmeta['short']} {acad_year} Cutoff: Scores by Campus & Programme | Famral Cutoff"
+        desc = f"Search and filter {cmeta['short']} {acad_year} cut-off scores (out of {max_marks}) for {inst_scope} campuses across B.E., M.Sc. and B.Pharm programmes. Download CSV, Excel, PDF or JSON."
+    elif is_acpc:
         title = f"{cmeta['short']} {year} Cutoff: Category-Wise Closing Ranks | Famral Cutoff"
         desc = f"Search and filter {cmeta['short']} {year} category-wise closing ranks ({round_str}) for {inst_scope} engineering colleges. Filter by institute, branch or category and download CSV, Excel, PDF or JSON."
     else:
@@ -322,7 +369,25 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
             cls = ' class="btn sm primary"' if y == year else ' class="btn sm ghost"'
             year_links.append(f'<a{cls} href="/{c}/cutoff/{y}">{y}</a>')
 
-    if is_acpc:
+    if is_bitsat:
+        acad_year = ds.get("year", str(year))
+        max_marks = ds.get("max_marks", 390)
+        search_placeholder = "For example: Pilani Computer Science, Goa ECE, or M.Sc. Economics"
+        filter_selects = """      <div class="field"><label for="f-campus">Campus</label><select id="f-campus"></select></div>
+      <div class="field"><label for="f-deg">Degree</label><select id="f-deg"></select></div>
+      <div class="field"><label for="f-prog">Programme</label><select id="f-prog"></select></div>"""
+        round_controls = ""
+        grp_header = f"""          <th class="seat" colspan="2" scope="colgroup">Campus &amp; Program</th>
+          <th class="sep" colspan="2" scope="colgroup">BITSAT Score (Out of {max_marks})</th>"""
+        col_headers_full = """          <th scope="col">Campus</th>
+          <th scope="col">Program</th>
+          <th scope="col" class="num sep">Cutoff Score</th>
+          <th scope="col" class="num">Max Marks</th>"""
+        hero_h1 = f"{cmeta['short']} {acad_year} cutoff scores"
+        hero_p = f"Official cut-off scores (out of {max_marks} marks) for BITS Pilani, K.K. Birla Goa, and Hyderabad campuses. Filter by campus or degree and export to CSV, Excel, PDF or JSON."
+        row_noun = "programmes"
+        method_note = f'Higher BITSAT score indicates higher merit. {esc(ds.get("note", ""))} Official source: <a href="{esc(cmeta["official_url"])}" target="_blank" rel="noopener noreferrer">{esc(cmeta["official_url"])}</a>.'
+    elif is_acpc:
         search_placeholder = "For example: LDCE Computer, DAIICT, Nirma, or Civil"
         filter_selects = """      <div class="field"><label for="f-round">Round</label><select id="f-round"></select></div>
       <div class="field"><label for="f-inst">Institute</label><select id="f-inst"></select></div>
@@ -381,6 +446,14 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
         hero_p = f"{round_str} cutoffs for every {inst_scope} seat. Search by college or branch, compare rounds or historical years, and export to CSV, Excel or JSON."
         row_noun = "seats"
         method_note = f'Lower rank indicates higher merit. “Closing shift” is the compared target round closing rank minus the starting round closing rank: a positive number means the seat closed at a higher rank (easier to get) in the later round. Official source: <a href="{esc(cmeta["official_url"])}" target="_blank" rel="noopener noreferrer">{esc(cmeta["official_url"])}</a>.'
+
+    info_mid = (
+        f'<span><strong>Academic Year:</strong> {esc(ds.get("year", str(year)))}</span>\n'
+        f'      <span><strong>Max Marks:</strong> {fmt_num(ds.get("max_marks", 390))}</span>'
+        if is_bitsat
+        else f'<span><strong>Year:</strong> {year}</span>\n'
+        f'      <span><strong>Rounds:</strong> {esc(", ".join(f"Round {r}" for r in rounds))}</span>'
+    )
 
     page_html = f"""<!doctype html>
 <html lang="en">
@@ -441,9 +514,8 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
   <section class="card info-strip" aria-label="Dataset transparency">
     <div class="info-items">
       <span><strong>Counselling:</strong> {esc(cmeta['name'])}</span>
-      <span><strong>Year:</strong> {year}</span>
-      <span><strong>Rounds:</strong> {esc(', '.join(f'Round {r}' for r in rounds))}</span>
-      <span><strong>{"Programmes" if is_acpc else "Seats"}:</strong> {fmt_num(len(ds['rows']))}</span>
+      {info_mid}
+      <span><strong>{"Programmes" if (is_acpc or is_bitsat) else "Seats"}:</strong> {fmt_num(len(ds['rows']))}</span>
       <span><strong>Updated:</strong> {LAST_UPDATED}</span>
       <span><strong>Source:</strong> <a href="{esc(cmeta['official_url'])}" target="_blank" rel="noopener noreferrer">{esc(cmeta['official_name'])}</a></span>
     </div>
@@ -996,6 +1068,8 @@ def build_sitemap():
         (f"{BASE_URL}/wbjee/cutoff/", LAST_UPDATED),
         (f"{BASE_URL}/acpc/", LAST_UPDATED),
         (f"{BASE_URL}/acpc/cutoff/", LAST_UPDATED),
+        (f"{BASE_URL}/bitsat/", LAST_UPDATED),
+        (f"{BASE_URL}/bitsat/cutoff/", LAST_UPDATED),
     ]
     for c, y, _, _, _, _ in DATASETS:
         urls.append((f"{BASE_URL}/{c}/cutoff/{y}", LAST_UPDATED))

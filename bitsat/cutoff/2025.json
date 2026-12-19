@@ -1,0 +1,32 @@
+{
+  "year": "2025-2026",
+  "max_marks": 390,
+  "note": "The actual cut-off score for a programme also has further condition of breaking the bracketing rule (i.e., considering the PCM scores) if there are more candidates at a particular BITSAT score than seats available.",
+  "source": "https://admissions.bits-pilani.ac.in/FD/BITSAT_cutOffs.html",
+  "campus": ["Pilani", "K K Birla Goa", "Hyderabad"],
+  "prog": [
+    "B.E. Chemical",
+    "B.E. Civil",
+    "B.E. Electrical & Electronics",
+    "B.E. Mechanical",
+    "B.E. Computer Science",
+    "B.E. Electronics & Instrumentation",
+    "B.E. Electronics & Communication",
+    "B.E. Manufacturing",
+    "B.E. Mathematics and Computing",
+    "B.E. Environmental and Sustainability",
+    "B. Pharm",
+    "M.Sc. Biological Sciences",
+    "M.Sc. Chemistry",
+    "M.Sc. Economics",
+    "M.Sc. Mathematics",
+    "M.Sc. Physics",
+    "M.Sc. Semiconductor and Nanoscience",
+    "B.E. Electronics and Computer"
+  ],
+  "rows": [
+    [0, 0, 210], [0, 1, 206], [0, 2, 260], [0, 3, 235], [0, 4, 304], [0, 5, 250], [0, 6, 285], [0, 7, 211], [0, 8, 295], [0, 9, 203], [0, 10, 168], [0, 11, 208], [0, 12, 212], [0, 13, 251], [0, 14, 229], [0, 15, 223], [0, 16, 239],
+    [1, 0, 206], [1, 2, 243], [1, 3, 223], [1, 4, 274], [1, 5, 234], [1, 6, 255], [1, 17, 262], [1, 8, 268], [1, 9, 189], [1, 11, 203], [1, 12, 205], [1, 13, 237], [1, 14, 216], [1, 15, 212], [1, 16, 225],
+    [2, 0, 205], [2, 1, 203], [2, 2, 239], [2, 3, 214], [2, 4, 270], [2, 5, 232], [2, 6, 256], [2, 8, 266], [2, 9, 181], [2, 10, 151], [2, 11, 203], [2, 12, 203], [2, 13, 231], [2, 14, 212], [2, 15, 209], [2, 16, 225]
+  ]
+}

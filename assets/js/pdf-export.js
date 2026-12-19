@@ -13,12 +13,16 @@
     }
 
     var pageW = 842, pageH = 595, margin = 28;
-    var colX = headers.length === 8
-      ? [28, 250, 470, 530, 590, 650, 710, 770]
-      : [28, 230, 440, 480, 535, 610, 665, 720, 775];
-    var maxLens = headers.length === 8
-      ? [42, 42, 9, 9, 9, 9, 9, 9]
-      : [38, 40, 6, 9, 13, 9, 9, 9, 9];
+    var colX = headers.length === 4
+      ? [28, 200, 580, 690]
+      : headers.length === 8
+        ? [28, 250, 470, 530, 590, 650, 710, 770]
+        : [28, 230, 440, 480, 535, 610, 665, 720, 775];
+    var maxLens = headers.length === 4
+      ? [28, 60, 14, 12]
+      : headers.length === 8
+        ? [42, 42, 9, 9, 9, 9, 9, 9]
+        : [38, 40, 6, 9, 13, 9, 9, 9, 9];
     var rowsPerPage = 34;
     var totalRows = Math.min(dataRows.length, 1500);
     var numPages = Math.max(1, Math.ceil(totalRows / rowsPerPage));
@@ -119,8 +123,9 @@
         return r.json();
       })
       .then(function (raw) {
-        var r1 = dsMeta.rounds[0];
-        var rF = dsMeta.rounds[dsMeta.rounds.length - 1];
+        var rounds = dsMeta.rounds || [];
+        var r1 = rounds[0];
+        var rF = rounds[rounds.length - 1];
         var headers = ['Institute', 'Program', 'Quota', 'Category', 'Gender', 'R' + r1 + ' Open', 'R' + r1 + ' Close', 'R' + rF + ' Open', 'R' + rF + ' Close'];
         var dataRows = [];
         var total = 0;
@@ -178,6 +183,20 @@
             }
             dataRows.push(rowOut);
           }
+        } else if (raw && Array.isArray(raw.campus) && Array.isArray(raw.prog) && Array.isArray(raw.rows)) {
+          headers = ['Campus', 'Program', 'Cutoff Score', 'Max Marks'];
+          total = raw.rows.length;
+          var limB = Math.min(total, 1500);
+          var maxMarksStr = fmt.format(raw.max_marks || dsMeta.maxMarks || 390);
+          for (var bIdx = 0; bIdx < limB; bIdx++) {
+            var rb = raw.rows[bIdx];
+            dataRows.push([
+              raw.campus[rb[0]],
+              raw.prog[rb[1]],
+              rb[2] == null || rb[2] < 0 ? '-' : fmt.format(rb[2]),
+              maxMarksStr
+            ]);
+          }
         } else if (raw && Array.isArray(raw.rows)) {
           total = raw.rows.length;
           var lim2 = Math.min(total, 1500);
@@ -199,8 +218,12 @@
           }
         }
 
-        var title = cfg.shortName + ' ' + year + ' Opening & Closing Ranks';
-        var subtitle = 'Exported ' + dataRows.length + ' of ' + total + ' seats · Source: cutoff.famral.com';
+        var isBitsat = counselling === 'bitsat';
+        var title = isBitsat
+          ? cfg.shortName + ' ' + (dsMeta.academicYear || year) + ' Cutoff Scores'
+          : cfg.shortName + ' ' + year + ' Opening & Closing Ranks';
+        var noun = isBitsat ? 'programmes' : 'seats';
+        var subtitle = 'Exported ' + dataRows.length + ' of ' + total + ' ' + noun + ' · Source: cutoff.famral.com';
         var blob = buildPdfBlob(title, subtitle, headers, dataRows);
         triggerDownload(blob, counselling + '-' + year + '-cutoffs.pdf');
       })

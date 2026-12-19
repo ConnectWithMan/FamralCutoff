@@ -14,6 +14,7 @@
       { href: '/csab/', label: 'CSAB', key: 'csab' },
       { href: '/wbjee/', label: 'WBJEE', key: 'wbjee' },
       { href: '/acpc/', label: 'ACPC', key: 'acpc' },
+      { href: '/bitsat/', label: 'BITSAT', key: 'bitsat' },
       { href: 'https://www.famral.com/', label: 'famral.com', key: 'famral' }
     ];
 
@@ -45,24 +46,19 @@
 
   if (footerEl) {
     var fNarrow = footerEl.getAttribute('data-narrow') === '1';
-    var counselling = footerEl.getAttribute('data-counselling') || '';
     var footClass = fNarrow ? 'foot narrow' : 'foot';
 
-    var leftText = 'Data is compiled from official JoSAA and CSAB releases. Verify on official portals before making admission decisions.';
-    if (counselling === 'josaa') {
-      leftText = 'Data is compiled from official JoSAA releases. Verify on <a href="https://josaa.nic.in/" target="_blank" rel="noopener noreferrer">Joint Seat Allocation Authority (JoSAA)</a> before making admission decisions.';
-    } else if (counselling === 'csab') {
-      leftText = 'Data is compiled from official CSAB releases. Verify on <a href="https://csab.nic.in/" target="_blank" rel="noopener noreferrer">Central Seat Allocation Board (CSAB)</a> before making admission decisions.';
-    } else if (counselling === 'wbjee') {
-      leftText = 'Data is compiled from official WBJEEB releases. Verify on <a href="https://wbjeeb.nic.in/" target="_blank" rel="noopener noreferrer">West Bengal Joint Entrance Examinations Board (WBJEEB)</a> before making admission decisions.';
-    } else if (counselling === 'acpc') {
-      leftText = 'Data is compiled from official ACPC Gujarat releases. Verify on <a href="https://acpc.gujarat.gov.in/" target="_blank" rel="noopener noreferrer">Admission Committee for Professional Courses (ACPC)</a> before making admission decisions.';
-    }
+    var leftText = '&copy; ' + new Date().getFullYear() + ' Famral. All rights reserved.';
 
     footerEl.innerHTML =
       '<div class="' + footClass + '">' +
         '<span>' + leftText + '</span>' +
-        '<span><a href="/">All Datasets</a> · <a href="/josaa/cutoff/">JoSAA</a> · <a href="/csab/cutoff/">CSAB</a> · <a href="/wbjee/cutoff/">WBJEE</a> · <a href="/acpc/cutoff/">ACPC</a></span>' +
+        '<span>' +
+          '<a href="https://www.famral.com/about" target="_blank" rel="noopener noreferrer">About Us</a> · ' +
+          '<a href="https://www.famral.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> · ' +
+          '<a href="https://www.famral.com/terms" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a> · ' +
+          '<a href="https://www.famral.com/contact" target="_blank" rel="noopener noreferrer">Contact Us</a>' +
+        '</span>' +
       '</div>';
   }
 })();
