@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Page Not Found | Famral Cutoff</title>
+  <meta name="description" content="The requested page or cutoff dataset could not be found on Famral Cutoff.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#0f6cbd">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f6cbd'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='20' font-weight='700' text-anchor='middle' fill='white'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <style>
+    .not-found {
+      margin-top: 32px;
+      padding: 36px 28px;
+    }
+    .not-found-code {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-tint);
+      color: var(--blue-dark);
+      margin-bottom: 12px;
+    }
+    .not-found h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.6vw, 36px);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .not-found p {
+      margin: 0 0 20px;
+      max-width: 60ch;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .not-found-path {
+      display: none;
+      margin: -8px 0 20px;
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .not-found-path code {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: var(--ink);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header id="site-header" class="top" data-narrow="1"></header>
+
+  <main class="narrow">
+    <section class="card not-found" aria-labelledby="h-404">
+      <span class="not-found-code">ERROR 404</span>
+      <h1 id="h-404">Page not found</h1>
+      <p>The page or cutoff dataset you requested doesn’t exist or may have moved. You can return to the homepage or jump directly to one of the counselling portals below.</p>
+      <div class="not-found-path" id="requested-path">Requested URL: <code id="path-text"></code></div>
+      <div class="actions">
+        <a class="btn primary" href="/">Back to Home</a>
+        <a class="btn ghost" href="/josaa/2026">JoSAA 2026 Cutoffs</a>
+        <a class="btn ghost" href="/csab/2026">CSAB 2026 Cutoffs</a>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="h-explore">
+      <h2 id="h-explore">Explore Cutoff Datasets</h2>
+      <div class="grid-3">
+        <article class="card dataset-card">
+          <h3><a href="/josaa/">JoSAA Counselling</a></h3>
+          <p>Opening &amp; closing ranks for IITs, NITs, IIITs and GFTIs (2022–2026).</p>
+          <ul class="tags">
+            <li class="tag">IIT / NIT / IIIT / GFTI</li>
+          </ul>
+        </article>
+        <article class="card dataset-card">
+          <h3><a href="/csab/">CSAB Special</a></h3>
+          <p>Special round JEE (Main) CRL cutoff ranks for NIT+, IIITs and GFTIs (2022–2026).</p>
+          <ul class="tags">
+            <li class="tag">NIT+ Special Rounds</li>
+          </ul>
+        </article>
+        <article class="card dataset-card">
+          <h3><a href="/wbjee/">WBJEE Counselling</a></h3>
+          <p>West Bengal engineering, pharmacy &amp; architecture cutoff ranks (2022–2026).</p>
+          <ul class="tags">
+            <li class="tag">WBJEE &amp; JEE Main</li>
+          </ul>
+        </article>
+        <article class="card dataset-card">
+          <h3><a href="/acpc/">ACPC Gujarat</a></h3>
+          <p>Category-wise B.E./B.Tech closing ranks for Gujarat engineering colleges.</p>
+          <ul class="tags">
+            <li class="tag">Gujarat B.E./B.Tech</li>
+          </ul>
+        </article>
+        <article class="card dataset-card">
+          <h3><a href="/bitsat/">BITSAT Cutoffs</a></h3>
+          <p>Campus and programme-wise BITSAT cutoff scores out of 390 (2022–2026).</p>
+          <ul class="tags">
+            <li class="tag">Pilani · Goa · Hyderabad</li>
+          </ul>
+        </article>
+        <article class="card dataset-card">
+          <h3><a href="/ras/pre/">RPSC RAS Cutoffs</a></h3>
+          <p>Official <a href="/ras/pre/">RAS Pre</a> and <a href="/ras/mains/">RAS Mains</a> category-wise cutoff marks.</p>
+          <ul class="tags">
+            <li class="tag">RAS Pre &amp; Mains</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" data-narrow="1"></footer>
+
+  <script src="/assets/js/layout.js"></script>
+  <script>
+    (function () {
+      var path = window.location.pathname;
+      if (path && path !== '/404.html' && path !== '/404') {
+        var wrap = document.getElementById('requested-path');
+        var code = document.getElementById('path-text');
+        if (wrap && code) {
+          code.textContent = path;
+          wrap.style.display = 'block';
+        }
+      }
+    })();
+  </script>
+</body>
+
+</html>
