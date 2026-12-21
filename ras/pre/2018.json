@@ -1,0 +1,59 @@
+{
+  "exam": "RAS Pre 2018",
+  "title": "Rajasthan State and Subordinate Services Combined Competitive (Preliminary) Examination, 2018",
+  "authority": "Rajasthan Public Service Commission (RPSC), Ajmer",
+  "exam_date": "2018-08-05",
+  "result_date": "2018-10-23",
+  "max_marks": 200,
+  "total_candidates_qualified": 15615,
+  "source": "https://rpsc.rajasthan.gov.in/",
+  "groups": [
+    "TSP Area",
+    "Horizontal Reservation (TSP Area)",
+    "Non-TSP Area",
+    "Horizontal Reservation (Non-TSP Area)"
+  ],
+  "rows": [
+    { "group": 0, "category": "TSP (GEN)", "sub_category": "GEN", "marks": 71.14 },
+    { "group": 0, "category": "TSP (GEN)", "sub_category": "WE", "marks": 57.27 },
+    { "group": 0, "category": "TSP (SC)", "sub_category": "GEN", "marks": 75.17 },
+    { "group": 0, "category": "TSP (ST)", "sub_category": "GEN", "marks": 55.93 },
+    { "group": 0, "category": "TSP (ST)", "sub_category": "WE", "marks": 48.77 },
+
+    { "group": 1, "category": "BL/V (TSP)", "sub_category": "Horizontal", "marks": -2.24 },
+    { "group": 1, "category": "EX (TSP)", "sub_category": "Horizontal", "marks": -8.95 },
+
+    { "group": 2, "category": "GEN", "sub_category": "GEN", "marks": 76.06 },
+    { "group": 2, "category": "GEN", "sub_category": "WE", "marks": 66.67 },
+    { "group": 2, "category": "GEN", "sub_category": "WD", "marks": 18.79 },
+    { "group": 2, "category": "GEN", "sub_category": "DV", "marks": 55.48 },
+    { "group": 2, "category": "SC", "sub_category": "GEN", "marks": 68.01 },
+    { "group": 2, "category": "SC", "sub_category": "WE", "marks": 55.93 },
+    { "group": 2, "category": "SC", "sub_category": "WD", "marks": 17.00 },
+    { "group": 2, "category": "ST", "sub_category": "GEN", "marks": 73.38 },
+    { "group": 2, "category": "ST", "sub_category": "WE", "marks": 61.30 },
+    { "group": 2, "category": "ST", "sub_category": "WD", "marks": 18.34 },
+    { "group": 2, "category": "OBC", "sub_category": "GEN", "marks": 99.33 },
+    { "group": 2, "category": "OBC", "sub_category": "WE", "marks": 79.64 },
+    { "group": 2, "category": "OBC", "sub_category": "WD", "marks": 35.35 },
+    { "group": 2, "category": "MBC", "sub_category": "GEN", "marks": 92.62 },
+
+    { "group": 3, "category": "BL/V", "sub_category": "Horizontal", "marks": 38.48 },
+    { "group": 3, "category": "HI", "sub_category": "Horizontal", "marks": 25.06 },
+    { "group": 3, "category": "LD", "sub_category": "Horizontal", "marks": 71.14 },
+    { "group": 3, "category": "EX", "sub_category": "Horizontal", "marks": 38.48 },
+    { "group": 3, "category": "SP", "sub_category": "Horizontal", "marks": 88.59 },
+    { "group": 3, "category": "NGE", "sub_category": "Horizontal", "marks": null, "note": "Already Available in Their Respective Category" },
+    { "group": 3, "category": "DC", "sub_category": "DC", "marks": 41.16 }
+  ],
+  "notes": {
+    "qualified_breakdown": "TSP Area: 571 candidates; Non-TSP Area: 15,044 candidates (Total: 15,615).",
+    "writ_petitions_general": "Result will also be subject to the decision of Writ Petition No. 6744/2008 & 11200/2010.",
+    "withheld_court_order_count": 5,
+    "withheld_court_order_rolls": ["522257", "528286", "684563", "140417", "596242"],
+    "debarred_unfair_means_rolls": ["650490"],
+    "court_subject_rolls": ["211319", "546407"],
+    "court_subject_writ": "Subject to final decision of Writ No. 6556/18, 10163/18 & 10165/18 pending in Hon'ble High Court.",
+    "withheld_administrative_rolls": ["244301", "326396", "357330"]
+  }
+}

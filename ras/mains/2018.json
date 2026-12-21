@@ -1,0 +1,64 @@
+{
+  "exam": "RAS Mains 2018",
+  "title": "Rajasthan State and Subordinate Services Combined Competitive (Mains) Examination, 2018",
+  "authority": "Rajasthan Public Service Commission (RPSC), Ajmer",
+  "exam_date": "2019-06-25 to 2019-06-26",
+  "result_date": "2020-07-09",
+  "max_marks": 800,
+  "total_candidates_qualified": 2010,
+  "source": "https://rpsc.rajasthan.gov.in/",
+  "groups": [
+    "TSP Area",
+    "Horizontal Reservation (TSP Area)",
+    "Non-TSP Area",
+    "Horizontal Reservation (Non-TSP Area)"
+  ],
+  "rows": [
+    { "group": 0, "category": "Gen", "sub_category": "GEN", "marks": 332.75 },
+    { "group": 0, "category": "Gen", "sub_category": "WE", "marks": 320.25 },
+    { "group": 0, "category": "SC", "sub_category": "GEN", "marks": 316.00 },
+    { "group": 0, "category": "ST", "sub_category": "GEN", "marks": 274.25 },
+    { "group": 0, "category": "ST", "sub_category": "WE", "marks": 274.25 },
+
+    { "group": 1, "category": "BL/LV", "sub_category": "Horizontal", "marks": 178.25 },
+    { "group": 1, "category": "EX-SERVICEMEN", "sub_category": "Horizontal", "marks": 142.00 },
+
+    { "group": 2, "category": "Gen", "sub_category": "Gen", "marks": 344.00 },
+    { "group": 2, "category": "Gen", "sub_category": "Fem", "marks": 344.00 },
+    { "group": 2, "category": "Gen", "sub_category": "WD", "marks": 226.75 },
+    { "group": 2, "category": "Gen", "sub_category": "DV", "marks": 344.00 },
+    { "group": 2, "category": "SC", "sub_category": "Gen", "marks": 310.25 },
+    { "group": 2, "category": "SC", "sub_category": "Fem", "marks": 310.25 },
+    { "group": 2, "category": "SC", "sub_category": "WD", "marks": 189.50 },
+    { "group": 2, "category": "ST", "sub_category": "Gen", "marks": 327.25 },
+    { "group": 2, "category": "ST", "sub_category": "Fem", "marks": 327.25 },
+    { "group": 2, "category": "ST", "sub_category": "WD", "marks": 182.00 },
+    { "group": 2, "category": "OBC", "sub_category": "Gen", "marks": 344.00 },
+    { "group": 2, "category": "OBC", "sub_category": "Fem", "marks": 344.00 },
+    { "group": 2, "category": "OBC", "sub_category": "WD", "marks": 226.75 },
+    { "group": 2, "category": "MBC", "sub_category": "Gen", "marks": 343.75 },
+    { "group": 2, "category": "MBC", "sub_category": "Fem", "marks": 343.75 },
+    { "group": 2, "category": "MBC", "sub_category": "WD", "marks": 187.25 },
+
+    { "group": 3, "category": "BL/LV", "sub_category": "Horizontal", "marks": 249.00 },
+    { "group": 3, "category": "HI", "sub_category": "Horizontal", "marks": 243.25 },
+    { "group": 3, "category": "LD/CP", "sub_category": "Horizontal", "marks": 297.75 },
+    { "group": 3, "category": "EX-SERVICEMEN", "sub_category": "Horizontal", "marks": 282.00 },
+    { "group": 3, "category": "SPORTS MEN", "sub_category": "Horizontal", "marks": 344.00 },
+    { "group": 3, "category": "NGE", "sub_category": "Horizontal", "marks": null, "note": "Already Available in their Respective Category" },
+    { "group": 3, "category": "DC - Rajasthan Excise Subordinate Service", "sub_category": "DC", "marks": 339.75 },
+    { "group": 3, "category": "DC - Rajasthan Commercial Tax Subordinate Service", "sub_category": "DC", "marks": 259.25 },
+    { "group": 3, "category": "DC - Rajasthan Food and Civil Logistics Subordinate Service", "sub_category": "DC", "marks": 344.00 },
+    { "group": 3, "category": "DC - Rajasthan Cooperative Subordinate Service", "sub_category": "DC", "marks": 277.50 },
+    { "group": 3, "category": "DC - Rajasthan Labour Welfare Subordinate Service", "sub_category": "DC", "marks": 344.00 }
+  ],
+  "notes": {
+    "qualified_breakdown": "TSP Area: 57 candidates; Non-TSP Area: 1,953 candidates (Total: 2,010 qualified for Personality & Viva-Voce Test).",
+    "court_subject_rolls": ["808153", "816812"],
+    "sealed_cover_court_count": 11,
+    "sealed_cover_court_rolls": ["802381", "802382", "802383", "802391", "809603", "810705", "812560", "814184", "814442", "818874", "818881"],
+    "cancelled_pre_not_qualified_rolls": ["802384", "802385", "802386"],
+    "withheld_unfair_means_count": 9,
+    "withheld_unfair_means_rolls": ["803549", "805304", "806677", "806181", "812137", "815052", "816763", "820199", "822892"]
+  }
+}

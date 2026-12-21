@@ -1,0 +1,71 @@
+{
+  "exam": "RAS Pre 2021",
+  "title": "Rajasthan State and Subordinate Services Combined Competitive (Preliminary) Examination - 2021",
+  "authority": "Rajasthan Public Service Commission (RPSC), Ajmer",
+  "exam_date": "2021-10-27",
+  "result_date": "2021-11-19",
+  "max_marks": 200,
+  "total_candidates_qualified": 20102,
+  "source": "https://rpsc.rajasthan.gov.in/",
+  "groups": [
+    "Male Posts (GEN)",
+    "Female Posts (WE)",
+    "Widow (WD)",
+    "Divorcee (DV)",
+    "Horizontal Reservation"
+  ],
+  "rows": [
+    { "group": 0, "category": "GEN", "sub_category": "GEN", "marks": 84.72 },
+    { "group": 0, "category": "GEN (TSP)", "sub_category": "GEN", "marks": 80.56 },
+    { "group": 0, "category": "EWS", "sub_category": "GEN", "marks": 84.72 },
+    { "group": 0, "category": "SC", "sub_category": "GEN", "marks": 72.69 },
+    { "group": 0, "category": "SC (TSP)", "sub_category": "GEN", "marks": 72.22 },
+    { "group": 0, "category": "ST", "sub_category": "GEN", "marks": 76.85 },
+    { "group": 0, "category": "ST (TSP)", "sub_category": "GEN", "marks": 58.80 },
+    { "group": 0, "category": "OBC", "sub_category": "GEN", "marks": 84.72 },
+    { "group": 0, "category": "MBC", "sub_category": "GEN", "marks": 84.72 },
+
+    { "group": 1, "category": "GEN", "sub_category": "WE", "marks": 79.63 },
+    { "group": 1, "category": "GEN (TSP)", "sub_category": "WE", "marks": 72.22 },
+    { "group": 1, "category": "EWS", "sub_category": "WE", "marks": 79.63 },
+    { "group": 1, "category": "SC", "sub_category": "WE", "marks": 66.20 },
+    { "group": 1, "category": "ST", "sub_category": "WE", "marks": 72.22 },
+    { "group": 1, "category": "ST (TSP)", "sub_category": "WE", "marks": 50.00 },
+    { "group": 1, "category": "OBC", "sub_category": "WE", "marks": 79.63 },
+    { "group": 1, "category": "MBC", "sub_category": "WE", "marks": 79.63 },
+
+    { "group": 2, "category": "GEN", "sub_category": "WD", "marks": 32.87 },
+    { "group": 2, "category": "GEN (TSP)", "sub_category": "WD", "marks": 31.48 },
+    { "group": 2, "category": "EWS", "sub_category": "WD", "marks": 32.87 },
+    { "group": 2, "category": "SC", "sub_category": "WD", "marks": 25.00 },
+    { "group": 2, "category": "ST", "sub_category": "WD", "marks": 17.59 },
+    { "group": 2, "category": "OBC", "sub_category": "WD", "marks": 32.87 },
+    { "group": 2, "category": "MBC", "sub_category": "WD", "marks": 25.93 },
+
+    { "group": 3, "category": "GEN", "sub_category": "DV", "marks": 71.30 },
+    { "group": 3, "category": "SC", "sub_category": "DV", "marks": 61.11 },
+    { "group": 3, "category": "ST", "sub_category": "DV", "marks": 49.54 },
+    { "group": 3, "category": "OBC", "sub_category": "DV", "marks": 71.30 },
+
+    { "group": 4, "category": "B/LV", "sub_category": "Horizontal", "marks": 52.78 },
+    { "group": 4, "category": "HI", "sub_category": "Horizontal", "marks": 38.89 },
+    { "group": 4, "category": "LD/CP", "sub_category": "Horizontal", "marks": 68.98 },
+    { "group": 4, "category": "ID/MI/SLD/MD", "sub_category": "Horizontal", "marks": null, "note": "ALL" },
+    { "group": 4, "category": "EX-SERVICEMEN", "sub_category": "Horizontal", "marks": 50.00 },
+    { "group": 4, "category": "EX-SERVICEMEN (TSP)", "sub_category": "Horizontal", "marks": 6.02 },
+    { "group": 4, "category": "SPORTS MEN", "sub_category": "Horizontal", "marks": null, "note": "Already Available in Respective Category" },
+    { "group": 4, "category": "NGE", "sub_category": "Horizontal", "marks": null, "note": "Already Available in Respective Category" },
+    { "group": 4, "category": "DC - Rajasthan Excise Subordinate Service", "sub_category": "DC", "marks": 49.54 },
+    { "group": 4, "category": "DC - Rajasthan Subordinate Service - State Agriculture Marketing Dept. Section", "sub_category": "DC", "marks": null, "note": "ALL" },
+    { "group": 4, "category": "DC - Rajasthan Food and Civil Logistics Subordinate Service", "sub_category": "DC", "marks": 15.74 },
+    { "group": 4, "category": "DC - Rajasthan Food and Civil Logistics Subordinate Service (TSP)", "sub_category": "DC", "marks": null, "note": "N.A." },
+    { "group": 4, "category": "DC - Rajasthan Cooperative Subordinate Service", "sub_category": "DC", "marks": null, "note": "ALL" },
+    { "group": 4, "category": "DC - Rajasthan Labor Welfare Subordinate Service", "sub_category": "DC", "marks": 13.89 },
+    { "group": 4, "category": "DC - Rajasthan Labor Welfare Subordinate Service (TSP)", "sub_category": "DC", "marks": 23.15 }
+  ],
+  "notes": {
+    "provisional_flag": "'P' stands for Provisional.",
+    "withheld_court_order_count": 2,
+    "withheld_court_order_rolls": ["666816", "231816"]
+  }
+}

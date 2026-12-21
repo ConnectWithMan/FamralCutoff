@@ -2,34 +2,41 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://cutoff.famral.com/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://cutoff.famral.com/josaa/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/josaa/cutoff/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://cutoff.famral.com/csab/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/csab/cutoff/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://cutoff.famral.com/wbjee/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/wbjee/cutoff/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://cutoff.famral.com/acpc/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/acpc/cutoff/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://cutoff.famral.com/bitsat/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/bitsat/cutoff/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/josaa/cutoff/2026</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/josaa/cutoff/2025</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/josaa/cutoff/2024</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/josaa/cutoff/2023</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/josaa/cutoff/2022</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/csab/cutoff/2026</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/csab/cutoff/2025</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/csab/cutoff/2024</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/csab/cutoff/2023</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/csab/cutoff/2022</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/wbjee/cutoff/2026</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/wbjee/cutoff/2025</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/wbjee/cutoff/2024</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/wbjee/cutoff/2023</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/wbjee/cutoff/2022</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/acpc/cutoff/2026</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/bitsat/cutoff/2026</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/bitsat/cutoff/2025</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/bitsat/cutoff/2024</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/bitsat/cutoff/2023</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://cutoff.famral.com/bitsat/cutoff/2022</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/pre/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/mains/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/josaa/2026</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/josaa/2025</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/josaa/2024</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/josaa/2023</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/josaa/2022</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/csab/2026</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/csab/2025</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/csab/2024</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/csab/2023</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/csab/2022</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/wbjee/2026</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/wbjee/2025</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/wbjee/2024</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/wbjee/2023</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/wbjee/2022</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/acpc/2026</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/bitsat/2026</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/bitsat/2025</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/bitsat/2024</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/bitsat/2023</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/bitsat/2022</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/pre/2026</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/pre/2024</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/pre/2023</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/pre/2021</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/pre/2018</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/mains/2024</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/mains/2023</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/mains/2021</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://cutoff.famral.com/ras/mains/2018</loc><lastmod>2026-11-25</lastmod></url>
 </urlset>
