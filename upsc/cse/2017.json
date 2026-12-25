@@ -1,0 +1,29 @@
+{
+  "exam": "UPSC Civil Services Examination",
+  "year": 2017,
+  "source": "https://upsc.gov.in/",
+  "prelims": {
+    "max": 200,
+    "cutoff": {
+      "General": 105.34,
+      "OBC": 102.66,
+      "SC": 88.66,
+      "ST": 88.66,
+      "PH (various categories)": "40 to 85.34"
+    }
+  },
+  "mains": {
+    "max": 1750,
+    "cutoff": {
+      "General": 809
+    },
+    "note": "Marks of the last candidate (General category), from the page's year-wise table."
+  },
+  "final": {
+    "max": 2025,
+    "cutoff": {
+      "General": 1006
+    },
+    "note": "Mains plus interview marks of the last candidate (General category), from the page's year-wise table."
+  }
+}

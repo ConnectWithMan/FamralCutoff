@@ -1,0 +1,45 @@
+{
+  "exam": "UPSC Civil Services Examination",
+  "year": 2018,
+  "source": "https://upsc.gov.in/",
+  "prelims": {
+    "max": 200,
+    "cutoff": {
+      "General": 98,
+      "OBC": 96.66,
+      "SC": 84,
+      "ST": 83.34,
+      "PwBD-1": 73.34,
+      "PwBD-2": 53.34,
+      "PwBD-3": 40,
+      "PwBD-5": 45.34
+    }
+  },
+  "mains": {
+    "max": 1750,
+    "cutoff": {
+      "General": 774,
+      "OBC": 732,
+      "SC": 719,
+      "ST": 719,
+      "PwBD-1": 711,
+      "PwBD-2": 696,
+      "PwBD-3": 520,
+      "PwBD-5": 460
+    }
+  },
+  "final": {
+    "max": 2025,
+    "cutoff": {
+      "General": 982,
+      "OBC": 938,
+      "SC": 912,
+      "ST": 912,
+      "PwBD-1": 899,
+      "PwBD-2": 908,
+      "PwBD-3": 754,
+      "PwBD-5": 718
+    },
+    "note": "Marks secured by the last recommended candidate in each category (out of 2025)."
+  }
+}

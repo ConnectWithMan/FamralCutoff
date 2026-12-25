@@ -1,0 +1,25 @@
+{
+  "exam": "UPSC Civil Services Examination",
+  "year": 2008,
+  "source": "https://upsc.gov.in/",
+  "prelims": {
+    "max": 450,
+    "cutoff": {
+      "General": 244
+    }
+  },
+  "mains": {
+    "max": 2000,
+    "cutoff": {
+      "General": 954
+    },
+    "note": "Marks of the last candidate (General category)."
+  },
+  "final": {
+    "max": 2300,
+    "cutoff": {
+      "General": 1161
+    },
+    "note": "Mains plus interview marks of the last candidate (General category)."
+  }
+}

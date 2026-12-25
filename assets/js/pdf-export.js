@@ -187,6 +187,22 @@
             }
             dataRows.push(rowOut);
           }
+        } else if (raw && raw.prelims && raw.mains && raw.final) {
+          headers = ['Stage', 'Category', 'Cutoff Marks', 'Max Marks', '% of Max'];
+          var uStages = [['prelims', 'Prelims'], ['mains', 'Mains'], ['final', 'Final']];
+          uStages.forEach(function (st) {
+            var block = raw[st[0]];
+            if (!block || !block.cutoff) return;
+            var mx = block.max;
+            Object.keys(block.cutoff).forEach(function (cat) {
+              var val = block.cutoff[cat];
+              var isNum = typeof val === 'number';
+              var mStr = isNum ? (Number.isInteger(val) ? fmt.format(val) : val.toFixed(2)) : String(val);
+              var pctStr = isNum && mx ? ((val / mx) * 100).toFixed(2) + '%' : '-';
+              dataRows.push([st[1], cat, mStr, fmt.format(mx), pctStr]);
+            });
+          });
+          total = dataRows.length;
         } else if (raw && Array.isArray(raw.groups) && Array.isArray(raw.rows) && raw.exam) {
           headers = ['Reservation Group', 'Category / Post', 'Sub-Category', 'Cutoff Marks', 'Max Marks'];
           total = raw.rows.length;
@@ -240,12 +256,13 @@
 
         var isBitsat = counselling === 'bitsat';
         var isRas = counselling === 'ras' || counselling === 'ras-pre' || counselling === 'ras-mains';
+        var isUpsc = counselling === 'upsc-cse';
         var title = isBitsat
           ? cfg.shortName + ' ' + (dsMeta.academicYear || year) + ' Cutoff Scores'
-          : isRas
+          : (isRas || isUpsc)
             ? cfg.shortName + ' ' + year + ' Cutoff Marks'
             : cfg.shortName + ' ' + year + ' Opening & Closing Ranks';
-        var noun = isBitsat ? 'programmes' : isRas ? 'categories' : 'seats';
+        var noun = isBitsat ? 'programmes' : isRas ? 'categories' : isUpsc ? 'entries' : 'seats';
         var subtitle = 'Exported ' + dataRows.length + ' of ' + total + ' ' + noun + ' · Source: cutoff.famral.com';
         var blob = buildPdfBlob(title, subtitle, headers, dataRows);
         triggerDownload(blob, counselling + '-' + year + '-cutoffs.pdf');

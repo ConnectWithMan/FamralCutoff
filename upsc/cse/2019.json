@@ -1,0 +1,47 @@
+{
+  "exam": "UPSC Civil Services Examination",
+  "year": 2019,
+  "source": "https://upsc.gov.in/",
+  "prelims": {
+    "max": 200,
+    "cutoff": {
+      "General": 98,
+      "EWS": 90,
+      "OBC": 95.34,
+      "SC": 82,
+      "ST": 77.34,
+      "PwBD-1": 53.34,
+      "PwBD-2": 44.66,
+      "PwBD-3": 54.66,
+      "PwBD-4": 61.34
+    }
+  },
+  "mains": {
+    "max": 1750,
+    "cutoff": {
+      "General": 751,
+      "EWS": 696,
+      "OBC": 718,
+      "SC": 706,
+      "ST": 699,
+      "PwBD-1": 663,
+      "PwBD-2": 698,
+      "PwBD-3": 374,
+      "PwBD-4": 561
+    }
+  },
+  "final": {
+    "max": 2025,
+    "cutoff": {
+      "General": 961,
+      "EWS": 909,
+      "OBC": 925,
+      "SC": 898,
+      "ST": 893,
+      "PwBD-1": 861,
+      "PwBD-2": 890,
+      "PwBD-3": 653,
+      "PwBD-4": 708
+    }
+  }
+}

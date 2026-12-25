@@ -1,0 +1,51 @@
+{
+  "exam": "UPSC Civil Services Examination",
+  "year": 2025,
+  "source": "https://upsc.gov.in/",
+  "prelims": {
+    "max": 200,
+    "cutoff": {
+      "General": 92.66,
+      "EWS": 89.34,
+      "OBC": 92,
+      "SC": 84,
+      "ST": 82.66,
+      "PwBD-1": 76.66,
+      "PwBD-2": 54.66,
+      "PwBD-3": 40.66,
+      "PwBD-5": 40.66
+    }
+  },
+  "mains": {
+    "max": 1750,
+    "cutoff": {
+      "General": 739,
+      "EWS": 706,
+      "OBC": 717,
+      "SC": 700,
+      "ST": 694,
+      "PwBD-1": 703,
+      "PwBD-2": 708,
+      "PwBD-3": 536,
+      "PwBD-5": 451
+    }
+  },
+  "final": {
+    "max": 2025,
+    "cutoff": {
+      "General": 963,
+      "EWS": 926,
+      "OBC": 931,
+      "SC": 905,
+      "ST": 902,
+      "PwBD-1": 917,
+      "PwBD-2": 944,
+      "PwBD-3": 804,
+      "PwBD-5": 631
+    }
+  },
+  "notes": [
+    "Cut-offs were released on 9 March 2026, after the final result of 6 March 2026; 958 candidates were recommended.",
+    "Prelims cut-off is based on GS Paper I only; GS Paper II (CSAT) is qualifying at 33%."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "exam": "UPSC Civil Services Examination",
+  "year": 2021,
+  "source": "https://upsc.gov.in/",
+  "prelims": {
+    "max": 200,
+    "cutoff": {
+      "General": 87.54,
+      "EWS": 80.14,
+      "OBC": 84.85,
+      "SC": 75.41,
+      "ST": 70.71,
+      "PwBD-1": 68.02,
+      "PwBD-2": 67.33,
+      "PwBD-3": 43.09,
+      "PwBD-5": 45.8
+    }
+  },
+  "mains": {
+    "max": 1750,
+    "cutoff": {
+      "General": 745,
+      "EWS": 713,
+      "OBC": 707,
+      "SC": 700,
+      "ST": 700,
+      "PwBD-1": 688,
+      "PwBD-2": 712,
+      "PwBD-3": 388,
+      "PwBD-4": 560
+    }
+  },
+  "final": {
+    "max": 2025,
+    "cutoff": {
+      "General": 953,
+      "EWS": 916,
+      "OBC": 910,
+      "SC": 886,
+      "ST": 883,
+      "PwBD-1": 892,
+      "PwBD-2": 932,
+      "PwBD-3": 689,
+      "PwBD-4": 701
+    }
+  },
+  "notes": [
+    "Label difference on the source page: the 2021 prelims table names the last PwBD category PwBD-5, while the 2021 mains and final tables name it PwBD-4. The \"last 5 years\" trend tables on the same page list the 2021 mains and final values for that category as PwBD-5 (mains 560, final 689; this year section gives final 701)."
+  ],
+  "source_conflicts": [
+    {
+      "stage": "prelims",
+      "category": "PwBD-3",
+      "used": 43.09,
+      "trend_table": 40.03
+    },
+    {
+      "stage": "mains",
+      "category": "PwBD-1",
+      "used": 688,
+      "trend_table": 668
+    },
+    {
+      "stage": "final",
+      "category": "PwBD-1",
+      "used": 892,
+      "trend_table": 868
+    },
+    {
+      "stage": "final",
+      "category": "PwBD-2",
+      "used": 932,
+      "trend_table": 912
+    },
+    {
+      "stage": "final",
+      "category": "PwBD-3",
+      "used": 689,
+      "trend_table": 632
+    }
+  ]
+}

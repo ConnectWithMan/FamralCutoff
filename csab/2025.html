@@ -27,7 +27,14 @@
     "description": "Search and filter CSAB 2025 opening and closing ranks (Round 1, Round 2 and Round 3) for NIT, IIIT and other GFTI seats. Compare rounds, view historical trends and download CSV, Excel or JSON.",
     "url": "https://cutoff.famral.com/csab/2025",
     "license": "https://creativecommons.org/licenses/by/4.0/",
+    "isAccessibleForFree": true,
+    "dateModified": "2026-11-25",
     "creator": {
+      "@type": "Organization",
+      "name": "Famral",
+      "url": "https://www.famral.com/"
+    },
+    "publisher": {
       "@type": "Organization",
       "name": "Famral",
       "url": "https://www.famral.com/"
@@ -112,7 +119,7 @@
   }
 ]
 </script>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261227">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P9H9FV83"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -154,7 +161,7 @@
       <span><strong>Updated:</strong> 2026-11-25</span>
       <span><strong>Source:</strong> <a href="https://csab.nic.in/" target="_blank" rel="noopener noreferrer">Central Seat Allocation Board (CSAB)</a></span>
     </div>
-    <div class="actions" style="margin-top:0">
+    <div class="year-strip" role="navigation" aria-label="Switch year">
       <a class="btn sm ghost" href="/csab/2026">2026</a> <a class="btn sm primary" href="/csab/2025">2025</a> <a class="btn sm ghost" href="/csab/2024">2024</a> <a class="btn sm ghost" href="/csab/2023">2023</a> <a class="btn sm ghost" href="/csab/2022">2022</a>
     </div>
   </section>
@@ -245,6 +252,11 @@
     <span id="pageinfo">Page 1</span>
     <button class="btn" id="next" type="button" disabled>Next</button>
   </div>
+  <nav class="year-pager" aria-label="Year navigation">
+    <a class="btn" href="/csab/2024">&larr; 2024 Cutoffs</a>
+    <a class="btn ghost" href="/csab/">All CSAB Years</a>
+    <a class="btn" href="/csab/2026">2026 Cutoffs &rarr;</a>
+  </nav>
 
   <section class="card methodology" aria-label="Rank methodology">
     <h2>Rank methodology &amp; data notes</h2>
@@ -270,9 +282,9 @@
 <script>
 window.CUTOFF_PAGE = { counselling: "csab", year: 2025 };
 </script>
-<script src="/assets/js/layout.js"></script>
+<script src="/assets/js/layout.js?v=20261227"></script>
 <script src="/assets/js/counselling-config.js"></script>
 <script src="/assets/js/pdf-export.js"></script>
-<script src="/assets/js/cutoff-app.js"></script>
+<script src="/assets/js/cutoff-app.js?v=20261226"></script>
 </body>
 </html>

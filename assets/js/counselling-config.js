@@ -367,6 +367,39 @@
           rows: 34
         }
       }
+    },
+    'upsc-cse': {
+      id: 'upsc-cse',
+      schema: 'upsc',
+      name: 'UPSC CSE Cutoffs',
+      shortName: 'UPSC CSE',
+      officialName: 'Union Public Service Commission (UPSC)',
+      officialUrl: 'https://upsc.gov.in/',
+      rankMethodology:
+        'UPSC Civil Services Examination (CSE) is conducted in three stages: Preliminary (Prelims), Mains (Written), and Final (Mains + Personality Test/Interview). Exam totals evolved over time: 2005–2010 (Prelims 450, Mains 2000, Final 2300), 2011–2012 (Prelims 400 with CSAT counted, Mains 2000, Final 2300), 2013–2014 (Prelims 400, Mains 1750, Final 2025), and 2015–2025 (Prelims 200 GS Paper I only, Mains 1750, Final 2025).',
+      datasets: {
+        2025: { year: 2025, url: '/upsc/cse/2025', jsonUrl: '/upsc/cse/2025.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 27 },
+        2024: { year: 2024, url: '/upsc/cse/2024', jsonUrl: '/upsc/cse/2024.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 27 },
+        2023: { year: 2023, url: '/upsc/cse/2023', jsonUrl: '/upsc/cse/2023.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 27 },
+        2022: { year: 2022, url: '/upsc/cse/2022', jsonUrl: '/upsc/cse/2022.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 27 },
+        2021: { year: 2021, url: '/upsc/cse/2021', jsonUrl: '/upsc/cse/2021.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 27 },
+        2020: { year: 2020, url: '/upsc/cse/2020', jsonUrl: '/upsc/cse/2020.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 27 },
+        2019: { year: 2019, url: '/upsc/cse/2019', jsonUrl: '/upsc/cse/2019.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 27 },
+        2018: { year: 2018, url: '/upsc/cse/2018', jsonUrl: '/upsc/cse/2018.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 24 },
+        2017: { year: 2017, url: '/upsc/cse/2017', jsonUrl: '/upsc/cse/2017.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 7 },
+        2016: { year: 2016, url: '/upsc/cse/2016', jsonUrl: '/upsc/cse/2016.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 7 },
+        2015: { year: 2015, url: '/upsc/cse/2015', jsonUrl: '/upsc/cse/2015.json', prelimsMax: 200, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 7 },
+        2014: { year: 2014, url: '/upsc/cse/2014', jsonUrl: '/upsc/cse/2014.json', prelimsMax: 400, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 7 },
+        2013: { year: 2013, url: '/upsc/cse/2013', jsonUrl: '/upsc/cse/2013.json', prelimsMax: 400, mainsMax: 1750, finalMax: 2025, lastUpdated: '2026-12-26', rows: 3 },
+        2012: { year: 2012, url: '/upsc/cse/2012', jsonUrl: '/upsc/cse/2012.json', prelimsMax: 400, mainsMax: 2000, finalMax: 2300, lastUpdated: '2026-12-26', rows: 3 },
+        2011: { year: 2011, url: '/upsc/cse/2011', jsonUrl: '/upsc/cse/2011.json', prelimsMax: 400, mainsMax: 2000, finalMax: 2300, lastUpdated: '2026-12-26', rows: 3 },
+        2010: { year: 2010, url: '/upsc/cse/2010', jsonUrl: '/upsc/cse/2010.json', prelimsMax: 450, mainsMax: 2000, finalMax: 2300, lastUpdated: '2026-12-26', rows: 3 },
+        2009: { year: 2009, url: '/upsc/cse/2009', jsonUrl: '/upsc/cse/2009.json', prelimsMax: 450, mainsMax: 2000, finalMax: 2300, lastUpdated: '2026-12-26', rows: 3 },
+        2008: { year: 2008, url: '/upsc/cse/2008', jsonUrl: '/upsc/cse/2008.json', prelimsMax: 450, mainsMax: 2000, finalMax: 2300, lastUpdated: '2026-12-26', rows: 3 },
+        2007: { year: 2007, url: '/upsc/cse/2007', jsonUrl: '/upsc/cse/2007.json', prelimsMax: 450, mainsMax: 2000, finalMax: 2300, lastUpdated: '2026-12-26', rows: 3 },
+        2006: { year: 2006, url: '/upsc/cse/2006', jsonUrl: '/upsc/cse/2006.json', prelimsMax: 450, mainsMax: 2000, finalMax: 2300, lastUpdated: '2026-12-26', rows: 3 },
+        2005: { year: 2005, url: '/upsc/cse/2005', jsonUrl: '/upsc/cse/2005.json', prelimsMax: 450, mainsMax: 2000, finalMax: 2300, lastUpdated: '2026-12-26', rows: 3 }
+      }
     }
   };
 

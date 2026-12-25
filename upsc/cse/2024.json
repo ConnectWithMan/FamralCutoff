@@ -1,0 +1,73 @@
+{
+  "exam": "UPSC Civil Services Examination",
+  "year": 2024,
+  "source": "https://upsc.gov.in/",
+  "prelims": {
+    "max": 200,
+    "cutoff": {
+      "General": 87.98,
+      "EWS": 85.92,
+      "OBC": 87.28,
+      "SC": 79.03,
+      "ST": 74.23,
+      "PwBD-1": 69.42,
+      "PwBD-2": 65.3,
+      "PwBD-3": 40.56,
+      "PwBD-5": 40.56
+    }
+  },
+  "mains": {
+    "max": 1750,
+    "cutoff": {
+      "General": 729,
+      "EWS": 696,
+      "OBC": 702,
+      "SC": 685,
+      "ST": 684,
+      "PwBD-1": 663,
+      "PwBD-2": 696,
+      "PwBD-3": 307,
+      "PwBD-5": 361
+    }
+  },
+  "final": {
+    "max": 2025,
+    "cutoff": {
+      "General": 947,
+      "EWS": 917,
+      "OBC": 910,
+      "SC": 880,
+      "ST": 884,
+      "PwBD-1": 876,
+      "PwBD-2": 913,
+      "PwBD-3": 701,
+      "PwBD-5": 461
+    }
+  },
+  "source_conflicts": [
+    {
+      "stage": "final",
+      "category": "PwBD-1",
+      "used": 876,
+      "trend_table": 885
+    },
+    {
+      "stage": "final",
+      "category": "PwBD-2",
+      "used": 913,
+      "trend_table": 918
+    },
+    {
+      "stage": "final",
+      "category": "PwBD-3",
+      "used": 701,
+      "trend_table": 569
+    },
+    {
+      "stage": "final",
+      "category": "PwBD-5",
+      "used": 461,
+      "trend_table": 549
+    }
+  ]
+}

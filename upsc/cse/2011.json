@@ -1,0 +1,28 @@
+{
+  "exam": "UPSC Civil Services Examination",
+  "year": 2011,
+  "source": "https://upsc.gov.in/",
+  "prelims": {
+    "max": 400,
+    "cutoff": {
+      "General": 198
+    }
+  },
+  "mains": {
+    "max": 2000,
+    "cutoff": {
+      "General": 842
+    },
+    "note": "Marks of the last candidate (General category)."
+  },
+  "final": {
+    "max": 2300,
+    "cutoff": {
+      "General": 1090
+    },
+    "note": "Mains plus interview marks of the last candidate (General category)."
+  },
+  "notes": [
+    "From 2011 to 2014 the Prelims Paper II (Aptitude) marks were also counted when shortlisting for Mains."
+  ]
+}

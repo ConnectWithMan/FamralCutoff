@@ -59,6 +59,43 @@
       return D;
     }
 
+    if (raw && raw.prelims && raw.mains && raw.final) {
+      var stages = [
+        { key: 'prelims', label: 'Prelims' },
+        { key: 'mains', label: 'Mains' },
+        { key: 'final', label: 'Final' }
+      ];
+      var uRows = [];
+      stages.forEach(function (st) {
+        var block = raw[st.key];
+        if (!block || !block.cutoff) return;
+        var mx = block.max;
+        Object.keys(block.cutoff).forEach(function (cat) {
+          var val = block.cutoff[cat];
+          var isNum = typeof val === 'number';
+          uRows.push({
+            stageKey: st.key,
+            stage: st.label,
+            category: cat,
+            marks: val,
+            numMarks: isNum ? val : null,
+            max: mx,
+            pct: isNum && mx ? (val / mx) * 100 : null,
+            note: block.note || ''
+          });
+        });
+      });
+      return {
+        schema: 'upsc',
+        exam: raw.exam || 'UPSC Civil Services Examination',
+        year: raw.year || dsMeta.year,
+        source: raw.source || '',
+        stages: stages,
+        rows: uRows,
+        notes: Array.isArray(raw.notes) ? raw.notes : []
+      };
+    }
+
     if (raw && Array.isArray(raw.groups) && Array.isArray(raw.rows) && raw.exam && raw.rows[0] && typeof raw.rows[0] === 'object' && !Array.isArray(raw.rows[0])) {
       return {
         schema: 'ras',
@@ -1304,7 +1341,303 @@
     update();
   }
 
+  function initUpsc(D) {
+    var ROWS = D.rows;
+    var stageOrder = { prelims: 0, mains: 1, final: 2 };
+
+    function fmtMarks(v) {
+      if (v === null || v === undefined) return '—';
+      if (typeof v === 'number') {
+        return Number.isInteger(v) ? fmt.format(v) : v.toFixed(2);
+      }
+      return String(v);
+    }
+
+    function fmtPct(p) {
+      return p === null || p === undefined ? '—' : p.toFixed(2) + '%';
+    }
+
+    var S = {
+      q: '',
+      stage: '',
+      cat: '',
+      key: null,
+      dir: 1,
+      page: 0,
+      pageSize: 50
+    };
+
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('q')) S.q = params.get('q');
+    if (params.get('stage')) S.stage = params.get('stage');
+    if (params.get('cat')) S.cat = params.get('cat');
+
+    var view = [];
+
+    function fillSelect(id, allLabel, opts) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = (allLabel ? '<option value="">' + esc(allLabel) + '</option>' : '') +
+        opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+    }
+
+    var stageOpts = D.stages.map(function (st) { return [st.key, st.label]; });
+    var catSet = [];
+    ROWS.forEach(function (r) {
+      if (r.category && catSet.indexOf(r.category) === -1) catSet.push(r.category);
+    });
+    var catOpts = catSet.map(function (c) { return [c, c]; });
+
+    fillSelect('f-stage', 'All stages', stageOpts);
+    fillSelect('f-cat', 'All categories', catOpts);
+
+    document.getElementById('q').value = S.q;
+    var fStageEl = document.getElementById('f-stage');
+    if (fStageEl) fStageEl.value = S.stage;
+    var fCatEl = document.getElementById('f-cat');
+    if (fCatEl) fCatEl.value = S.cat;
+
+    var COLS = [
+      { k: 'stage', label: 'Stage' },
+      { k: 'cat', label: 'Category' },
+      { k: 'marks', label: 'Cutoff Marks', num: 1, sep: 1 },
+      { k: 'max', label: 'Max Marks', num: 1 },
+      { k: 'pct', label: '% of Max', num: 1 }
+    ];
+
+    var KEY = {
+      stage: function (r) { return stageOrder[r.stageKey] != null ? stageOrder[r.stageKey] : 9; },
+      cat: function (r) { return r.category || ''; },
+      marks: function (r) { return r.numMarks; },
+      max: function (r) { return r.max == null ? null : Number(r.max); },
+      pct: function (r) { return r.pct; }
+    };
+
+    var colsEl = document.getElementById('cols');
+
+    function renderHead() {
+      colsEl.innerHTML = COLS.map(function (c) {
+        var active = S.key === c.k;
+        var arrow = active ? (S.dir > 0 ? '▲' : '▼') : '';
+        var aria = active ? (S.dir > 0 ? 'ascending' : 'descending') : 'none';
+        return '<th scope="col" class="' + (c.num ? 'num ' : '') + (c.sep ? 'sep' : '') + '" aria-sort="' + aria + '">' +
+          '<button type="button" class="sort" data-k="' + c.k + '">' + esc(c.label) + '<span class="arrow" aria-hidden="true">' + arrow + '</span></button></th>';
+      }).join('');
+    }
+
+    colsEl.addEventListener('click', function (e) {
+      var b = e.target.closest('button.sort');
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (S.key === k) S.dir *= -1;
+      else { S.key = k; S.dir = (k === 'marks' || k === 'pct') ? -1 : 1; }
+      S.page = 0;
+      renderHead();
+      sortView();
+      render();
+    });
+
+    function sortView() {
+      if (!S.key) return;
+      var fn = KEY[S.key];
+      var d = S.dir;
+      view.sort(function (ia, ib) {
+        var va = fn(ROWS[ia]);
+        var vb = fn(ROWS[ib]);
+        if (va === null && vb === null) return ia - ib;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * d || (ia - ib);
+        return String(va).localeCompare(String(vb)) * d || (ia - ib);
+      });
+    }
+
+    function syncUrl() {
+      var p = new URLSearchParams();
+      if (S.q) p.set('q', S.q);
+      if (S.stage) p.set('stage', S.stage);
+      if (S.cat) p.set('cat', S.cat);
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+    }
+
+    function update() {
+      var tokenGroups = expandSearchTokens(S.q);
+      view = [];
+      for (var i = 0; i < ROWS.length; i++) {
+        var r = ROWS[i];
+        if (S.stage && r.stageKey !== S.stage) continue;
+        if (S.cat && r.category !== S.cat) continue;
+        if (tokenGroups.length) {
+          var hay = (r.stage + ' ' + r.category + ' ' + String(r.marks) + ' ' + (r.note || '')).toLowerCase();
+          var ok = true;
+          for (var t = 0; t < tokenGroups.length; t++) {
+            var alts = tokenGroups[t];
+            var hit = false;
+            for (var a = 0; a < alts.length; a++) {
+              if (hay.indexOf(alts[a]) !== -1) { hit = true; break; }
+            }
+            if (!hit) { ok = false; break; }
+          }
+          if (!ok) continue;
+        }
+        view.push(i);
+      }
+      sortView();
+      syncUrl();
+      render();
+    }
+
+    var tbody = document.getElementById('body');
+    var empty = document.getElementById('empty');
+    var countEl = document.getElementById('count');
+    var prevBtn = document.getElementById('prev');
+    var nextBtn = document.getElementById('next');
+    var pageInfo = document.getElementById('pageinfo');
+
+    function render() {
+      var total = view.length;
+      var pages = Math.max(1, Math.ceil(total / S.pageSize));
+      if (S.page >= pages) S.page = pages - 1;
+      var start = S.page * S.pageSize;
+      var end = Math.min(total, start + S.pageSize);
+
+      countEl.textContent = total
+        ? 'Showing ' + fmt.format(start + 1) + '–' + fmt.format(end) + ' of ' + fmt.format(total) + ' entries (out of ' + fmt.format(ROWS.length) + ')'
+        : 'Showing 0 of ' + fmt.format(ROWS.length) + ' entries';
+      pageInfo.textContent = 'Page ' + (S.page + 1) + ' of ' + pages;
+      prevBtn.disabled = S.page <= 0;
+      nextBtn.disabled = S.page >= pages - 1;
+
+      if (!total) {
+        tbody.innerHTML = '';
+        empty.hidden = false;
+        empty.textContent = 'No cutoff entries match the active filters.';
+        return;
+      }
+      empty.hidden = true;
+
+      var html = [];
+      for (var i = start; i < end; i++) {
+        var r = ROWS[view[i]];
+        var pillCls = r.stageKey === 'mains' ? 'stage-pill mains' : r.stageKey === 'final' ? 'stage-pill final' : 'stage-pill';
+        html.push(
+          '<tr>' +
+          '<td class="inst"><span class="' + pillCls + '">' + esc(r.stage) + '</span></td>' +
+          '<td class="prog"><span class="name">' + esc(r.category) + '</span></td>' +
+          '<td class="num sep" data-label="Cutoff Marks">' + esc(fmtMarks(r.marks)) + '</td>' +
+          '<td class="num" data-label="Max Marks">' + fmt.format(r.max) + '</td>' +
+          '<td class="num" data-label="% of Max">' + (r.pct === null ? '<span class="dash">—</span>' : esc(fmtPct(r.pct))) + '</td>' +
+          '</tr>'
+        );
+      }
+      tbody.innerHTML = html.join('');
+    }
+
+    var ui = bindDropdownAndShare(syncUrl);
+
+    var csvBtn = document.getElementById('dl-csv');
+    if (csvBtn) {
+      csvBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var lines = [['Stage', 'Category', 'Cutoff Marks', 'Max Marks', '% of Max'].map(csvCell).join(',')];
+        for (var i = 0; i < view.length; i++) {
+          var r = ROWS[view[i]];
+          lines.push([
+            r.stage,
+            r.category,
+            r.marks,
+            r.max,
+            r.pct === null ? '' : r.pct.toFixed(2) + '%'
+          ].map(csvCell).join(','));
+        }
+        downloadBlob('\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8', 'upsc-cse-' + pageCfg.year + '-cutoffs.csv');
+      });
+    }
+
+    var xlsBtn = document.getElementById('dl-xls');
+    if (xlsBtn) {
+      xlsBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var headers = ['Stage', 'Category', 'Cutoff Marks', 'Max Marks', '% of Max'];
+        var dataRows = [];
+        for (var i = 0; i < view.length; i++) {
+          var r = ROWS[view[i]];
+          dataRows.push([
+            r.stage,
+            r.category,
+            r.marks,
+            r.max,
+            r.pct === null ? '' : Number(r.pct.toFixed(2))
+          ]);
+        }
+        var blob = buildXlsxBlob(headers, dataRows);
+        downloadBlob(blob, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'upsc-cse-' + pageCfg.year + '-cutoffs.xlsx');
+      });
+    }
+
+    var pdfBtn = document.getElementById('dl-pdf');
+    if (pdfBtn && window.FAMRAL_PDF) {
+      pdfBtn.addEventListener('click', function () {
+        if (ui.dlMenu) { ui.dlMenu.hidden = true; ui.dlToggle.setAttribute('aria-expanded', 'false'); }
+        var headers = ['Stage', 'Category', 'Cutoff Marks', 'Max Marks', '% of Max'];
+        var dataRows = [];
+        for (var i = 0; i < view.length; i++) {
+          var r = ROWS[view[i]];
+          dataRows.push([
+            r.stage,
+            r.category,
+            fmtMarks(r.marks),
+            fmt.format(r.max),
+            r.pct === null ? '-' : fmtPct(r.pct)
+          ]);
+        }
+        var title = 'UPSC CSE ' + pageCfg.year + ' Cutoff Marks';
+        var subtitle = 'Exported ' + dataRows.length + ' of ' + view.length + ' matching entries · Source: cutoff.famral.com';
+        var blob = window.FAMRAL_PDF.buildPdfBlob(title, subtitle, headers, dataRows);
+        downloadBlob(blob, 'application/pdf', 'upsc-cse-' + pageCfg.year + '-cutoffs.pdf');
+      });
+    }
+
+    var timer;
+    document.getElementById('q').addEventListener('input', function (e) {
+      clearTimeout(timer);
+      var v = e.target.value;
+      timer = setTimeout(function () { S.q = v; S.page = 0; update(); }, 150);
+    });
+    [['f-stage', 'stage'], ['f-cat', 'cat']].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (el) el.addEventListener('change', function (e) { S[p[1]] = e.target.value; S.page = 0; update(); });
+    });
+    var pageSizeEl = document.getElementById('f-pagesize');
+    if (pageSizeEl) {
+      pageSizeEl.addEventListener('change', function (e) { S.pageSize = Number(e.target.value) || 50; S.page = 0; render(); });
+    }
+    document.getElementById('clear').addEventListener('click', function () {
+      S.q = S.stage = S.cat = '';
+      S.page = 0;
+      document.getElementById('q').value = '';
+      ['f-stage', 'f-cat'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      renderHead();
+      update();
+    });
+    function go(delta) {
+      S.page += delta;
+      render();
+      document.getElementById('tablewrap').scrollIntoView({ block: 'start' });
+    }
+    document.getElementById('prev').addEventListener('click', function () { go(-1); });
+    document.getElementById('next').addEventListener('click', function () { go(1); });
+
+    renderHead();
+    update();
+  }
+
   function init(D) {
+    if (D.schema === 'upsc') return initUpsc(D);
     if (D.schema === 'ras') return initRas(D);
     if (D.schema === 'bitsat') return initBitsat(D);
     if (D.schema === 'acpc') return initAcpc(D);

@@ -68,11 +68,33 @@ DATASETS = [
     ("ras-mains", 2023, "ras/mains/2023.json", "ras/mains/2023.html", [], False),
     ("ras-mains", 2021, "ras/mains/2021.json", "ras/mains/2021.html", [], False),
     ("ras-mains", 2018, "ras/mains/2018.json", "ras/mains/2018.html", [], False),
+    ("upsc-cse", 2025, "upsc/cse/2025.json", "upsc/cse/2025.html", [], False),
+    ("upsc-cse", 2024, "upsc/cse/2024.json", "upsc/cse/2024.html", [], False),
+    ("upsc-cse", 2023, "upsc/cse/2023.json", "upsc/cse/2023.html", [], False),
+    ("upsc-cse", 2022, "upsc/cse/2022.json", "upsc/cse/2022.html", [], False),
+    ("upsc-cse", 2021, "upsc/cse/2021.json", "upsc/cse/2021.html", [], False),
+    ("upsc-cse", 2020, "upsc/cse/2020.json", "upsc/cse/2020.html", [], False),
+    ("upsc-cse", 2019, "upsc/cse/2019.json", "upsc/cse/2019.html", [], False),
+    ("upsc-cse", 2018, "upsc/cse/2018.json", "upsc/cse/2018.html", [], False),
+    ("upsc-cse", 2017, "upsc/cse/2017.json", "upsc/cse/2017.html", [], False),
+    ("upsc-cse", 2016, "upsc/cse/2016.json", "upsc/cse/2016.html", [], False),
+    ("upsc-cse", 2015, "upsc/cse/2015.json", "upsc/cse/2015.html", [], False),
+    ("upsc-cse", 2014, "upsc/cse/2014.json", "upsc/cse/2014.html", [], False),
+    ("upsc-cse", 2013, "upsc/cse/2013.json", "upsc/cse/2013.html", [], False),
+    ("upsc-cse", 2012, "upsc/cse/2012.json", "upsc/cse/2012.html", [], False),
+    ("upsc-cse", 2011, "upsc/cse/2011.json", "upsc/cse/2011.html", [], False),
+    ("upsc-cse", 2010, "upsc/cse/2010.json", "upsc/cse/2010.html", [], False),
+    ("upsc-cse", 2009, "upsc/cse/2009.json", "upsc/cse/2009.html", [], False),
+    ("upsc-cse", 2008, "upsc/cse/2008.json", "upsc/cse/2008.html", [], False),
+    ("upsc-cse", 2007, "upsc/cse/2007.json", "upsc/cse/2007.html", [], False),
+    ("upsc-cse", 2006, "upsc/cse/2006.json", "upsc/cse/2006.html", [], False),
+    ("upsc-cse", 2005, "upsc/cse/2005.json", "upsc/cse/2005.html", [], False),
 ]
 
 URL_PREFIX = {
     "ras-pre": "ras/pre",
     "ras-mains": "ras/mains",
+    "upsc-cse": "upsc/cse",
 }
 
 COUNSELLING_META = {
@@ -150,7 +172,54 @@ COUNSELLING_META = {
             "General & Women (GEN / GEN. WE), Widow (WD), Divorcee (DV), Ex-Serviceman (Ex. Ser.), and Horizontal Reservation categories."
         ),
     },
+    "upsc-cse": {
+        "name": "UPSC CSE Cutoffs",
+        "short": "UPSC CSE",
+        "official_name": "Union Public Service Commission (UPSC)",
+        "official_url": "https://upsc.gov.in/",
+        "methodology": (
+            "The UPSC Civil Services Examination (CSE) has three stages: Preliminary (Prelims), Mains (Written), and Final (Mains + Interview/Personality Test). "
+            "Maximum marks changed over time: 2005–2010 (Prelims 450, Mains 2000, Final 2300), 2011–2012 (Prelims 400 including Paper II Aptitude, Mains 2000, Final 2300), "
+            "2013–2014 (Prelims 400, Mains 1750, Final 2025), and 2015–2025 (Prelims 200 from GS Paper I only, Mains 1750, Final 2025)."
+        ),
+    },
 }
+
+UPSC_STAGES = [("prelims", "Prelims"), ("mains", "Mains"), ("final", "Final")]
+UPSC_UPDATED = "2026-12-26"
+
+
+def flatten_upsc_rows(ds: dict) -> list[dict]:
+    out = []
+    for skey, slabel in UPSC_STAGES:
+        block = ds.get(skey)
+        if not block or not isinstance(block.get("cutoff"), dict):
+            continue
+        mx = block.get("max")
+        for cat, val in block["cutoff"].items():
+            is_num = isinstance(val, (int, float)) and not isinstance(val, bool)
+            pct = (val / mx * 100) if (is_num and mx) else None
+            out.append({
+                "stage_key": skey,
+                "stage": slabel,
+                "category": cat,
+                "marks": val,
+                "is_num": is_num,
+                "max": mx,
+                "pct": pct,
+                "note": block.get("note", ""),
+            })
+    return out
+
+
+def fmt_upsc_marks(v) -> str:
+    if v is None:
+        return "—"
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        if float(v).is_integer():
+            return f"{int(v):,}"
+        return f"{v:.2f}"
+    return str(v)
 
 FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
@@ -224,12 +293,32 @@ def load_normalized(path: str, rounds: list[int], has_prep: bool):
 
     if isinstance(raw.get("rounds"), list) and raw["rounds"] and isinstance(raw["rounds"][0], dict):
         raw["rounds_meta"] = raw["rounds"]
+    if all(k in raw for k in ("prelims", "mains", "final")):
+        raw["rows"] = flatten_upsc_rows(raw)
     raw["rounds"] = rounds
     raw["has_prep"] = has_prep
     return raw
 
 
 def render_preview_rows(ds: dict, limit: int = 25) -> str:
+    if all(k in ds for k in ("prelims", "mains", "final")):
+        rows = ds.get("rows", [])
+        out = []
+        for r in rows[:limit]:
+            m_str = fmt_upsc_marks(r["marks"])
+            pct_html = '<span class="dash">—</span>' if r["pct"] is None else f"{r['pct']:.2f}%"
+            pill_cls = f'stage-pill {r["stage_key"]}' if r["stage_key"] in ("mains", "final") else "stage-pill"
+            out.append(
+                f'<tr>'
+                f'<td class="inst"><span class="{pill_cls}">{esc(r["stage"])}</span></td>'
+                f'<td class="prog"><span class="name">{esc(r["category"])}</span></td>'
+                f'<td class="num sep" data-label="Cutoff Marks">{esc(m_str)}</td>'
+                f'<td class="num" data-label="Max Marks">{fmt_num(r["max"])}</td>'
+                f'<td class="num" data-label="% of Max">{pct_html}</td>'
+                f'</tr>'
+            )
+        return "\n        ".join(out)
+
     if "groups" in ds and "exam" in ds:
         groups, rows = ds["groups"], ds["rows"]
         max_marks = fmt_num(ds.get("max_marks", 200))
@@ -364,7 +453,68 @@ def render_preview_rows(ds: dict, limit: int = 25) -> str:
 
 def build_seo_sections(ds: dict, counselling: str, year: int, cmeta: dict, rounds: list[int], url_prefix: str):
     """Build computed key highlights and FAQ sections (plus FAQPage pairs) for SEO."""
-    if counselling in ("ras-pre", "ras-mains"):
+    if counselling == "upsc-cse":
+        p_blk = ds.get("prelims", {})
+        m_blk = ds.get("mains", {})
+        f_blk = ds.get("final", {})
+        p_gen = p_blk.get("cutoff", {}).get("General")
+        m_gen = m_blk.get("cutoff", {}).get("General")
+        f_gen = f_blk.get("cutoff", {}).get("General")
+        p_max, m_max, f_max = p_blk.get("max"), m_blk.get("max"), f_blk.get("max")
+        cats = []
+        for r in ds.get("rows", []):
+            if r["category"] not in cats:
+                cats.append(r["category"])
+        cat_label = ", ".join(cats) if len(cats) > 1 else "General category"
+        summary_line = (
+            f"Prelims: {fmt_upsc_marks(p_gen)}/{p_max} · "
+            f"Mains: {fmt_upsc_marks(m_gen)}/{m_max} · "
+            f"Final: {fmt_upsc_marks(f_gen)}/{f_max}"
+        )
+        notes_list = list(ds.get("notes") or [])
+        stage_notes_html = ""
+        note_parts = []
+        if m_blk.get("note"):
+            note_parts.append(f"<strong>Mains note:</strong> {esc(m_blk['note'])}")
+        if f_blk.get("note"):
+            note_parts.append(f"<strong>Final note:</strong> {esc(f_blk['note'])}")
+        for n in notes_list:
+            note_parts.append(esc(n))
+        if note_parts:
+            stage_notes_html = "\n    <p>" + " ".join(note_parts) + "</p>"
+
+        highlights_html = f"""  <section class="card methodology" aria-label="Key cutoff highlights">
+    <h2>UPSC CSE {year} key highlights</h2>
+    <p>Covers <strong>{len(ds['rows'])}</strong> cutoff entries across Prelims (out of <strong>{fmt_num(p_max)}</strong>), Mains (out of <strong>{fmt_num(m_max)}</strong>), and Final (out of <strong>{fmt_num(f_max)}</strong>) stages for {esc(cat_label)}.</p>
+    <p><strong>General category cutoffs:</strong> {esc(summary_line)}. <a href="/upsc/cse/">Compare all UPSC CSE years (2005–2025)</a>.</p>{stage_notes_html}
+  </section>"""
+
+        pattern_note = (
+            "From 2011 to 2014, Prelims Paper II (Aptitude/CSAT) marks were also counted for Mains shortlisting."
+            if 2011 <= year <= 2014
+            else "From 2015 onwards, Prelims Paper II (CSAT) became qualifying and cut-offs are calculated out of 200 marks (GS Paper I only)."
+            if year >= 2015
+            else f"In {year}, Prelims was evaluated out of {p_max} marks, Mains out of {m_max} marks, and Final (Mains + Interview) out of {f_max} marks."
+        )
+        faq_items = [
+            (
+                f"What was the General category cutoff for UPSC CSE {year}?",
+                f"In UPSC CSE {year}, the General category cutoffs were {fmt_upsc_marks(p_gen)} out of {p_max} in Prelims, {fmt_upsc_marks(m_gen)} out of {m_max} in Mains, and {fmt_upsc_marks(f_gen)} out of {f_max} in the Final merit list."
+            ),
+            (
+                f"What were the maximum marks for UPSC CSE {year}?",
+                f"UPSC CSE {year} carried maximum marks of {p_max} for Prelims, {m_max} for Mains (Written), and {f_max} for Final (Mains + Personality Test/Interview)."
+            ),
+            (
+                f"Which categories are included in the UPSC CSE {year} cutoff dataset?",
+                f"This dataset covers {cat_label} across Prelims, Mains, and Final stages ({len(ds['rows'])} total entries)."
+            ),
+            (
+                f"How was UPSC CSE {year} Prelims scored?",
+                pattern_note
+            ),
+        ]
+    elif counselling in ("ras-pre", "ras-mains"):
         max_marks = ds.get("max_marks", 200)
         qualified = fmt_num(ds.get("total_candidates_qualified", 0))
         exam_date = ds.get("exam_date", "")
@@ -528,8 +678,26 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
     is_acpc = counselling == "acpc"
     is_bitsat = counselling == "bitsat"
     is_ras = counselling in ("ras-pre", "ras-mains")
+    is_upsc = counselling == "upsc-cse"
     url_prefix = URL_PREFIX.get(counselling, counselling)
-    if is_ras:
+    page_updated = UPSC_UPDATED if is_upsc else LAST_UPDATED
+    if is_upsc:
+        p_blk = ds.get("prelims", {})
+        m_blk = ds.get("mains", {})
+        f_blk = ds.get("final", {})
+        p_max = p_blk.get("max", 200)
+        m_max = m_blk.get("max", 1750)
+        f_max = f_blk.get("max", 2025)
+        p_gen = p_blk.get("cutoff", {}).get("General")
+        m_gen = m_blk.get("cutoff", {}).get("General")
+        f_gen = f_blk.get("cutoff", {}).get("General")
+        title = f"UPSC CSE {year} Cutoff Marks: Prelims, Mains & Final | Famral Cutoff"
+        desc = (
+            f"UPSC CSE {year} cutoff marks — General: Prelims {fmt_upsc_marks(p_gen)}/{p_max}, "
+            f"Mains {fmt_upsc_marks(m_gen)}/{m_max}, Final {fmt_upsc_marks(f_gen)}/{f_max}. "
+            f"Filter by stage or category and download CSV, Excel, PDF or JSON."
+        )
+    elif is_ras:
         max_marks = ds.get("max_marks", 200)
         stage_label = "Mains Exam" if counselling == "ras-mains" else "Preliminary Exam"
         title = f"{cmeta['short']} {year} Cutoff Marks: Category-Wise RPSC Result | Famral Cutoff"
@@ -548,7 +716,10 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
     canonical = f"{BASE_URL}/{url_prefix}/{year}"
     json_url = f"{BASE_URL}/{json_path}"
 
-    if is_ras:
+    if is_upsc:
+        ds_name = f"UPSC CSE {year} cutoff marks: Prelims, Mains and Final"
+        ds_keywords = ["UPSC", "UPSC CSE", f"UPSC {year} cutoff", "Civil Services Examination", "Prelims cutoff", "Mains cutoff", "Final cutoff", str(year)]
+    elif is_ras:
         ds_name = f"{cmeta['short']} {year} cutoff marks: category-wise RPSC result"
         ds_keywords = [cmeta["short"], f"{cmeta['short']} {year} cutoff", "RPSC", "cutoff marks", str(year), "Rajasthan"]
     elif is_bitsat:
@@ -572,7 +743,10 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
             "description": desc,
             "url": canonical,
             "license": "https://creativecommons.org/licenses/by/4.0/",
+            "isAccessibleForFree": True,
+            "dateModified": page_updated,
             "creator": {"@type": "Organization", "name": "Famral", "url": "https://www.famral.com/"},
+            "publisher": {"@type": "Organization", "name": "Famral", "url": "https://www.famral.com/"},
             "temporalCoverage": str(year),
             "keywords": ds_keywords,
             "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": json_url}],
@@ -580,11 +754,20 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Famral Cutoff", "item": f"{BASE_URL}/"},
-                {"@type": "ListItem", "position": 2, "name": cmeta["short"], "item": f"{BASE_URL}/{url_prefix}/"},
-                {"@type": "ListItem", "position": 3, "name": str(year), "item": canonical},
-            ],
+            "itemListElement": (
+                [
+                    {"@type": "ListItem", "position": 1, "name": "Famral Cutoff", "item": f"{BASE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "UPSC", "item": f"{BASE_URL}/upsc/"},
+                    {"@type": "ListItem", "position": 3, "name": "CSE", "item": f"{BASE_URL}/{url_prefix}/"},
+                    {"@type": "ListItem", "position": 4, "name": str(year), "item": canonical},
+                ]
+                if is_upsc
+                else [
+                    {"@type": "ListItem", "position": 1, "name": "Famral Cutoff", "item": f"{BASE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": cmeta["short"], "item": f"{BASE_URL}/{url_prefix}/"},
+                    {"@type": "ListItem", "position": 3, "name": str(year), "item": canonical},
+                ]
+            ),
         },
         {
             "@context": "https://schema.org",
@@ -600,14 +783,77 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
         },
     ]
 
-    preview_rows = render_preview_rows(ds, limit=25)
+    preview_rows = render_preview_rows(ds, limit=50 if is_upsc else 25)
+    same_years = [y for c, y, _, _, _, _ in DATASETS if c == counselling]
     year_links = []
-    for c, y, _, _, _, _ in DATASETS:
-        if c == counselling:
-            cls = ' class="btn sm primary"' if y == year else ' class="btn sm ghost"'
-            year_links.append(f'<a{cls} href="/{URL_PREFIX.get(c, c)}/{y}">{y}</a>')
+    for y in same_years:
+        cls = ' class="btn sm primary"' if y == year else ' class="btn sm ghost"'
+        year_links.append(f'<a{cls} href="/{url_prefix}/{y}">{y}</a>')
 
-    if is_ras:
+    same_years_asc = sorted(same_years)
+    cur_idx = same_years_asc.index(year) if year in same_years_asc else -1
+    prev_year = same_years_asc[cur_idx - 1] if cur_idx > 0 else None
+    next_year = same_years_asc[cur_idx + 1] if (0 <= cur_idx < len(same_years_asc) - 1) else None
+    pager_parts = []
+    if prev_year is not None:
+        pager_parts.append(f'<a class="btn" href="/{url_prefix}/{prev_year}">&larr; {prev_year} Cutoffs</a>')
+    pager_parts.append(f'<a class="btn ghost" href="/{url_prefix}/">All {esc(cmeta["short"])} Years</a>')
+    if next_year is not None:
+        pager_parts.append(f'<a class="btn" href="/{url_prefix}/{next_year}">{next_year} Cutoffs &rarr;</a>')
+    year_pager_html = (
+        f'\n  <nav class="year-pager" aria-label="Year navigation">\n    ' + "\n    ".join(pager_parts) + "\n  </nav>"
+        if len(same_years) > 1
+        else ""
+    )
+
+    kpi_html = ""
+    if is_upsc:
+        kpi_cards = []
+        for skey, slabel in UPSC_STAGES:
+            blk = ds.get(skey, {})
+            mx = blk.get("max")
+            val = blk.get("cutoff", {}).get("General")
+            pct = f"{val / mx * 100:.2f}% of {fmt_num(mx)}" if (isinstance(val, (int, float)) and not isinstance(val, bool) and mx) else f"Max {fmt_num(mx)}"
+            cls = f"kpi-card {skey}" if skey in ("mains", "final") else "kpi-card"
+            kpi_cards.append(
+                f'    <div class="{cls}">'
+                f'<div class="kpi-label">{slabel} (Gen)</div>'
+                f'<div class="kpi-value">{esc(fmt_upsc_marks(val))}</div>'
+                f'<div class="kpi-sub">{esc(pct)}</div>'
+                f'</div>'
+            )
+        kpi_html = '\n  <section class="kpi-grid" aria-label="General category cutoff summary">\n' + "\n".join(kpi_cards) + "\n  </section>\n"
+
+    if is_upsc:
+        p_max = ds.get("prelims", {}).get("max", 200)
+        m_max = ds.get("mains", {}).get("max", 1750)
+        f_max = ds.get("final", {}).get("max", 2025)
+        search_placeholder = "For example: General, OBC, EWS, SC, ST, PwBD, Prelims, or Final"
+        filter_selects = """      <div class="field"><label for="f-stage">Exam stage</label><select id="f-stage"></select></div>
+      <div class="field"><label for="f-cat">Category</label><select id="f-cat"></select></div>"""
+        round_controls = ""
+        grp_header = """          <th class="seat" colspan="2" scope="colgroup">Stage &amp; Category</th>
+          <th class="sep" colspan="3" scope="colgroup">Cutoff Marks &amp; Percentage</th>"""
+        col_headers_full = """          <th scope="col">Stage</th>
+          <th scope="col">Category</th>
+          <th scope="col" class="num sep">Cutoff Marks</th>
+          <th scope="col" class="num">Max Marks</th>
+          <th scope="col" class="num">% of Max</th>"""
+        hero_h1 = f"UPSC CSE {year} cutoff marks"
+        hero_p = f"UPSC Civil Services Examination {year} cut-off marks for Prelims (out of {p_max}), Mains (out of {m_max}), and Final merit list (out of {f_max}). Filter by stage or category and export to CSV, Excel, PDF or JSON."
+        row_noun = "entries"
+        extra_notes = " ".join(esc(n) for n in (ds.get("notes") or []))
+        source_url = ds.get("source") or cmeta["official_url"]
+        conflicts = ds.get("source_conflicts") or []
+        conflict_note = ""
+        if conflicts:
+            items = ", ".join(
+                f"{c.get('stage', '').title()} {c.get('category', '')} (used {fmt_upsc_marks(c.get('used'))}; trend table {fmt_upsc_marks(c.get('trend_table'))})"
+                for c in conflicts
+            )
+            conflict_note = f" <strong>Source discrepancy note:</strong> The year-wise table and trend table on the source page differ for: {esc(items)}."
+        method_note = f'Higher marks indicate higher merit. {extra_notes}{conflict_note} Official source: <a href="{esc(source_url)}" target="_blank" rel="noopener noreferrer">{esc(source_url)}</a>.'
+    elif is_ras:
         max_marks = ds.get("max_marks", 200)
         search_placeholder = "For example: GEN, OBC, Widow, Ex. Ser., or Sports Person"
         filter_selects = """      <div class="field"><label for="f-group">Reservation group</label><select id="f-group"></select></div>
@@ -702,7 +948,14 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
         row_noun = "seats"
         method_note = f'Lower rank indicates higher merit. “Closing shift” is the compared target round closing rank minus the starting round closing rank: a positive number means the seat closed at a higher rank (easier to get) in the later round. Official source: <a href="{esc(cmeta["official_url"])}" target="_blank" rel="noopener noreferrer">{esc(cmeta["official_url"])}</a>.'
 
-    if is_ras:
+    if is_upsc:
+        info_mid = (
+            f'<span><strong>Year:</strong> {year}</span>\n'
+            f'      <span><strong>Prelims Max:</strong> {fmt_num(ds.get("prelims", {}).get("max", 200))}</span>\n'
+            f'      <span><strong>Mains Max:</strong> {fmt_num(ds.get("mains", {}).get("max", 1750))}</span>\n'
+            f'      <span><strong>Final Max:</strong> {fmt_num(ds.get("final", {}).get("max", 2025))}</span>'
+        )
+    elif is_ras:
         info_mid = (
             f'<span><strong>Exam Date:</strong> {esc(ds.get("exam_date", ""))}</span>\n'
             f'      <span><strong>Qualified:</strong> {fmt_num(ds.get("total_candidates_qualified", 0))}</span>\n'
@@ -719,6 +972,11 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
             f'      <span><strong>Rounds:</strong> {esc(", ".join(f"Round {r}" for r in rounds))}</span>'
         )
 
+    crumb_html = (
+        f'<a href="/">Famral Cutoff</a> / <a href="/upsc/">UPSC</a> / <a href="/{url_prefix}/">CSE</a> / <span>{year}</span>'
+        if is_upsc
+        else f'<a href="/">Famral Cutoff</a> / <a href="/{url_prefix}/">{cmeta["short"]}</a> / <span>{year}</span>'
+    )
     page_html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -742,7 +1000,7 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
 <script type="application/ld+json">
 {json.dumps(schema, indent=2)}
 </script>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261227">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P9H9FV83"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -756,7 +1014,7 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
 
 <section class="hero">
   <div>
-    <nav class="crumb" aria-label="Breadcrumb"><a href="/">Famral Cutoff</a> / <a href="/{url_prefix}/">{cmeta['short']}</a> / <span>{year}</span></nav>
+    <nav class="crumb" aria-label="Breadcrumb">{crumb_html}</nav>
     <h1>{hero_h1}</h1>
     <p>{hero_p}</p>
   </div>
@@ -777,20 +1035,20 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
 <main>
   <section class="card info-strip" aria-label="Dataset transparency">
     <div class="info-items">
-      <span><strong>{"Exam" if is_ras else "Counselling"}:</strong> {esc(cmeta['name'])}</span>
+      <span><strong>{"Exam" if (is_ras or is_upsc) else "Counselling"}:</strong> {esc(cmeta['name'])}</span>
       {info_mid}
-      <span><strong>{"Categories" if is_ras else "Programmes" if (is_acpc or is_bitsat) else "Seats"}:</strong> {fmt_num(len(ds['rows']))}</span>
-      <span><strong>Updated:</strong> {LAST_UPDATED}</span>
-      <span><strong>Source:</strong> <a href="{esc(cmeta['official_url'])}" target="_blank" rel="noopener noreferrer">{esc(cmeta['official_name'])}</a></span>
+      <span><strong>{"Entries" if is_upsc else "Categories" if is_ras else "Programmes" if (is_acpc or is_bitsat) else "Seats"}:</strong> {fmt_num(len(ds['rows']))}</span>
+      <span><strong>Updated:</strong> {page_updated}</span>
+      <span><strong>Source:</strong> <a href="{esc(ds.get('source', cmeta['official_url']) if is_upsc else cmeta['official_url'])}" target="_blank" rel="noopener noreferrer">{esc(cmeta['official_name'])}</a></span>
     </div>
-    <div class="actions" style="margin-top:0">
+    <div class="year-strip" role="navigation" aria-label="Switch year">
       {' '.join(year_links)}
     </div>
-  </section>
+  </section>{kpi_html}
 
   <section class="card filters" aria-label="Filters">
     <div class="field">
-      <label for="q">{"Search category, post, or reservation group" if is_ras else "Search institute or academic branch"}</label>
+      <label for="q">{"Search stage or category" if is_upsc else "Search category, post, or reservation group" if is_ras else "Search institute or academic branch"}</label>
       <input id="q" type="search" placeholder="{esc(search_placeholder)}" autocomplete="off">
     </div>
     <div class="row-selects">
@@ -801,7 +1059,7 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
   </section>
 
   <div class="meta" aria-live="polite">
-    <span id="count">Showing 1–25 of {fmt_num(len(ds['rows']))} {row_noun} (preview)</span>
+    <span id="count">Showing 1–{min(50 if is_upsc else 25, len(ds['rows']))} of {fmt_num(len(ds['rows']))} {row_noun} (preview)</span>
     <div class="meta-right">
       <label for="f-pagesize">Rows per page</label>
       <select id="f-pagesize">
@@ -833,7 +1091,7 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
     <button class="btn" id="prev" type="button" disabled>Previous</button>
     <span id="pageinfo">Page 1</span>
     <button class="btn" id="next" type="button" disabled>Next</button>
-  </div>
+  </div>{year_pager_html}
 
   <section class="card methodology" aria-label="Rank methodology">
     <h2>Rank methodology &amp; data notes</h2>
@@ -849,10 +1107,10 @@ def build_cutoff_page(counselling: str, year: int, ds: dict, html_path: str, jso
 <script>
 window.CUTOFF_PAGE = {{ counselling: "{counselling}", year: {year} }};
 </script>
-<script src="/assets/js/layout.js"></script>
+<script src="/assets/js/layout.js?v=20261227"></script>
 <script src="/assets/js/counselling-config.js"></script>
 <script src="/assets/js/pdf-export.js"></script>
-<script src="/assets/js/cutoff-app.js"></script>
+<script src="/assets/js/cutoff-app.js?v=20261226"></script>
 </body>
 </html>
 """
@@ -1025,7 +1283,7 @@ def build_institute_pages(all_data: dict):
 <script type="application/ld+json">
 {json.dumps(schema, indent=2)}
 </script>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261227">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P9H9FV83"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -1236,7 +1494,7 @@ def build_institute_pages(all_data: dict):
 <meta name="theme-color" content="#0f6cbd">
 <link rel="canonical" href="{BASE_URL}/institutes/">
 <link rel="icon" href="{FAVICON}">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261227">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P9H9FV83"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -1334,9 +1592,12 @@ def build_sitemap():
         (f"{BASE_URL}/ras/", LAST_UPDATED),
         (f"{BASE_URL}/ras/pre/", LAST_UPDATED),
         (f"{BASE_URL}/ras/mains/", LAST_UPDATED),
+        (f"{BASE_URL}/upsc/", UPSC_UPDATED),
+        (f"{BASE_URL}/upsc/cse/", UPSC_UPDATED),
     ]
     for c, y, _, _, _, _ in DATASETS:
-        urls.append((f"{BASE_URL}/{URL_PREFIX.get(c, c)}/{y}", LAST_UPDATED))
+        mod = UPSC_UPDATED if c == "upsc-cse" else LAST_UPDATED
+        urls.append((f"{BASE_URL}/{URL_PREFIX.get(c, c)}/{y}", mod))
 
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, mod in urls:
